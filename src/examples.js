@@ -91,10 +91,14 @@ export function motion(scope, view) {
     "motion-dot": row => ({
       tag: "span",
       class: "orbit-dot",
+      style: {
+        display: "inline-block", width: "32px", height: "32px",
+        borderRadius: "50%", backgroundColor: "#967aff"
+      },
       animations: reduced ? {} : {
         enter: {
           from: { y: 24, scale: 0, opacity: 0 },
-          to: { y: 0, scale: 1, opacity: 1,
+          to: { y: 0, scale: 1, opacity: 1, clearProps: "transform,opacity",
             ease: "back.out(2)", duration: 0.6, delay: row.delay * 0.1 }
         }
       }

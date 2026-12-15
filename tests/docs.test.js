@@ -13,9 +13,12 @@ test("production guides work on static hosting and the examples are live", async
   page.setDefaultTimeout(3500);
   const errors = [];
   page.on("pageerror", e => errors.push(e.message));
+  page.on("console", message => {
+    if (["error", "warning"].includes(message.type())) errors.push(message.text());
+  });
   page.on("response", res => { if (res.status() >= 400) errors.push(res.url()); });
   const base = server.resolvedUrls.local[0];
-  for (const slug of ["start", "learn", "reactivity", "conditional-rendering", "list-rendering", "animations", "router", "api", "components", "modules", "migration", "todo-demo", "vuejs-replica-demo"]) {
+  for (const slug of ["start", "learn", "reactivity", "conditional-rendering", "list-rendering", "animations", "router", "api", "components", "modules", "todo-demo", "vuejs-replica-demo"]) {
     assert.ok(existsSync(`dist/${slug}/index.html`), slug);
     await page.goto(`${base}${slug}/`);
     await page.waitForSelector("article h1");
@@ -23,6 +26,14 @@ test("production guides work on static hosting and the examples are live", async
     assert.ok((await page.textContent("article")).length > 240);
   }
   await page.goto(base);
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.getByRole("button", {name: "Copy code"}).click();
+  await page.getByText("Copied").waitFor();
+  const snippet = await page.evaluate(() => navigator.clipboard.readText());
+  assert.match(snippet, /import \{ ref \} from "\.\/galaxy.js"/);
+  await page.route("**/counter.js", route => route.fulfill({contentType: "text/javascript", body: snippet}));
+  await page.getByRole("button", {name: "Toggle color theme"}).click();
+  assert.equal(await page.locator("html").getAttribute("data-theme"), "light");
   await page.getByRole("button", {name:"Increment"}).click();
   assert.equal(await page.textContent("output"), "1");
   await page.locator("nav a[href='/reactivity/']").first().click();
@@ -38,6 +49,20 @@ test("production guides work on static hosting and the examples are live", async
   await page.waitForFunction(() => document.querySelectorAll(".orbit-dot").length === 5 && window.gsap.globalTimeline.getChildren().length > 0);
   await page.goBack();
   await page.waitForSelector("article input[type=text]");
+  await page.goto(`${base}components/`);
+  await page.getByLabel("First", {exact:true}).fill("Grace");
+  assert.equal(await page.textContent("output"), "Grace Lovelace");
+  await page.goto(`${base}list-rendering/`);
+  await page.getByRole("button", {name:"Add planet"}).click();
+  await page.getByText("Earth", {exact:true}).waitFor();
+  await page.getByRole("button", {name:"Remove last"}).click();
+  await page.getByText("Earth", {exact:true}).waitFor({state:"detached"});
+  await page.goto(`${base}conditional-rendering/`);
+  await page.getByRole("button", {name:"Toggle message"}).click();
+  await page.getByText("In the DOM", {exact:true}).waitFor({state:"detached"});
+  await page.goto(`${base}vuejs-replica-demo/`);
+  await page.getByLabel("Lens").fill("12");
+  assert.equal(await page.textContent("output"), "Total: 15");
   await page.goto(`${base}todo-demo/`);
   await page.fill("article input[type=text]", "Ship the docs");
   await page.keyboard.press("Enter");
@@ -46,8 +71,21 @@ test("production guides work on static hosting and the examples are live", async
   await page.getByText("Ship the docs").waitFor({state:"detached"});
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", {name: "Menu"}).click();
-  await page.locator("nav a[href='/migration/']").first().click();
-  await page.waitForURL("**/migration/");
+  await page.locator("nav a[href='/learn/']").first().click();
+  await page.waitForURL("**/learn/");
+  await page.getByText("Download galaxy.js").waitFor();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  // Serve the exact code blocks from Quick start without the documentation shell.
+  const blocks = await page.locator("article pre code").allTextContents();
+  await page.route("**/sample.html", route => route.fulfill({contentType:"text/html", body:blocks[0]}));
+  await page.goto(`${base}sample.html`);
+  await page.fill("input", "Reader");
+  assert.equal(await page.textContent("h1"), "Hello, Reader");
+  await page.route("**/counter.html", route => route.fulfill({
+    contentType:"text/html", body:`<main id="app"></main><script type="module">${blocks[2]}</script>`
+  }));
+  await page.goto(`${base}counter.html`);
+  await page.getByRole("button", {name:"Increment"}).click();
+  assert.equal(await page.textContent("output"), "1");
   assert.deepEqual(errors, []);
 });

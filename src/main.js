@@ -1,5 +1,5 @@
-import "@fontsource-variable/inter/latin.css";
-import "@fontsource-variable/jetbrains-mono/latin.css";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/jetbrains-mono";
 import "./styles.css";
 import { gsap } from "gsap";
 

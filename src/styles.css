@@ -137,7 +137,8 @@ section > .code, .sample { border: 1px solid var(--line); border-radius: 13px; o
 .bar button { color: var(--muted); padding: 4px; }
 .bar button svg { width: 15px; }
 .filename { font: 12px var(--mono); }
-.filename::before { content: "JS"; color: #f5d273; margin-right: 10px; font-weight: 700; }
+.filename.js::before { content: "JS"; color: #f5d273; margin-right: 10px; font-weight: 700; }
+[data-theme=light] .filename.js::before { color: #906000; }
 .preview .bar { justify-content: flex-start; gap: 9px; }
 .preview .bar::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #52d8a5; box-shadow: 0 0 0 3px #52d8a51a; }
 pre { overflow-x: auto; padding: 18px; font-size: clamp(12px, .98vw, 14px); line-height: 1.75; }
@@ -203,9 +204,9 @@ dialog form { display: block; }
   .search { width: auto; padding: 4px; background: none; border: none; color: var(--text); }
   .search span, kbd { display: none; }
   .theme { padding-left: 14px; }
-  .hero { min-height: 224px; background-position: right -25px top 0; background-size: 45% auto; }
+  .hero { min-height: 224px; background-position: right top; background-size: min(40%, 155px) auto; }
   .hero h1 { font-size: clamp(40px, 11vw, 57px); }
-  .hero p { max-width: 73%; font-size: 16px; }
+  .hero p { max-width: 63%; font-size: 16px; }
   .intro p { font-size: 17px; }
   .split { display: flex; flex-direction: column-reverse; }
   .split .preview { border: 0; border-bottom: 1px solid var(--line); }

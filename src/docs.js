@@ -3,7 +3,7 @@ import hljs from "highlight.js/lib/core";
 import javascript from "highlight.js/lib/languages/javascript";
 import xml from "highlight.js/lib/languages/xml";
 import {
-  createElement, Orbit, Rocket, ArrowRightLeft, Zap, GitBranch, List, Box, Waves,
+  createElement, Orbit, Rocket, Zap, GitBranch, List, Box, Waves,
   Route, Layers, CodeXml, ListChecks, Boxes, Search, Menu, Sun, Moon, ArrowRight,
   ArrowLeft, Copy, Download, ExternalLink, X, ArrowUpRight,
 } from "lucide";
@@ -14,7 +14,7 @@ import source from "./examples.js?raw";
 hljs.registerLanguage("js", javascript);
 hljs.registerLanguage("html", xml);
 const icons = {
-  orbit: Orbit, rocket: Rocket, arrow: ArrowRightLeft, zap: Zap, branch: GitBranch,
+  orbit: Orbit, rocket: Rocket, zap: Zap, branch: GitBranch,
   list: List, box: Box, motion: Waves, route: Route, layers: Layers, code: CodeXml,
   check: ListChecks, boxes: Boxes,
 };
@@ -31,7 +31,7 @@ function codeBlock(code, lang = "js", file = `example.${lang}`) {
   const highlight = lang === "shell" ? { text: code } : { html: hljs.highlight(code, { language: lang }).value };
   return { class: "code", children: [
     { class: "bar", children: [
-      { tag: "span", class: "filename", text: file },
+      { tag: "span", class: `filename ${lang}`, text: file },
       { tag: "button", "aria-label": "Copy code", title: "Copy code", children: [icon(Copy)],
         on: { async click() {
           try {
@@ -60,7 +60,7 @@ function example(value, scope, view) {
   };
   if (typeof value === "object") return codeBlock(value.source, value.lang);
   const compact = value === "counter";
-  const code = codeBlock(snippets[value], "js", `${value}.js`);
+  const code = codeBlock(`import { ref } from "./galaxy.js";\n\n${snippets[value]}`, "js", `${value}.js`);
   const result = { class: `preview ${value}`, children: [
     { class: "bar", text: "Live preview" },
     { class: "stage", children: demos[value](scope, view) },
@@ -107,7 +107,7 @@ function renderGuide(guide, scope, view) {
     ] },
     { tag: "aside", children: [
       { tag: "h3", text: "On this page" }, ...toc,
-      { tag: "a", class: "source", href: repo + "/tree/cursor/callable-refs-6c14", children: [span("Framework source"), icon(ExternalLink)] },
+      { tag: "a", class: "source", href: repo + "/tree/3d319a20a12efe382ff6d54ae5a1c8a43d43e8b3", children: [span("Framework source"), icon(ExternalLink)] },
     ] },
   ] };
 }

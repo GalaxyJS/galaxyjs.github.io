@@ -5,7 +5,7 @@ export const guides = [
     intro: "Build animated interfaces with plain JavaScript objects.",
     sections: [
       ["A blueprint you can run", "Describe the DOM as a tree of objects. A direct ref connects the count to the output. Click Increment to change the data and watch the result.", "counter"],
-      ["How it works", "A scope owns the state. A view turns your blueprint into DOM nodes. A ref describes a path, so the same blueprint can read different values in different components."],
+      ["How it works", "A scope owns the state. A view turns your blueprint into DOM nodes. A ref describes a path, so the same blueprint can read different values in different components. To render the example, save it as counter.js and call view.blueprint(counter(scope)) in your app’s constructor."],
       ["Motion is part of the tree", "GalaxyJS queues creation from parent to child and removal from child to parent. That gives nested elements an order for entering and leaving, even when state changes during a transition. Load GSAP before GalaxyJS to enable animation."],
     ],
   },
@@ -33,25 +33,18 @@ export const guides = [
   app.start();
 </script>`}],
       ["Serve the files", "ES modules need an HTTP origin. From this directory, run the command and visit http://localhost:8080. Type a name to see the heading change.", {lang:"shell",source:"python3 -m http.server 8080"}],
+      ["Run a guide example", "Each live example exports a function that returns a blueprint. Save the snippet beside galaxy.js using the filename above the code. For example, replace the script in index.html with this module to run the counter.", {source:`import { boot } from "./galaxy.js";
+import { counter } from "./counter.js";
+
+const app = await boot({
+  element: document.querySelector("#app"),
+  constructor(scope) {
+    const view = scope.useView();
+    view.blueprint(counter(scope, view));
+  }
+});
+app.start();`}],
       ["Use Vite", "In an existing Vite app, put galaxy.js beside your entry file and move the module script into that entry. Keep a single copy of GalaxyJS so every ref belongs to the renderer that consumes it."],
-    ],
-  },
-  {
-    path: "/migration/", title: "Migrate to v4", icon: "arrow",
-    intro: "Version 4 removes string bindings and function-argument parsing. The state and the blueprint are still ordinary JavaScript.",
-    sections: [
-      ["Replace strings", "Import ref alongside boot. A legacy string now renders literally. Pass a direct ref for the model on an input, checkbox or select.", {source:`// v3
-{ tag: "input", value: "<>data.name" }
-
-// v4
-{ tag: "input", value: ref.data.name }`}],
-      ["Move reads into the body", "Call a ref inside a property expression. Don't call it when constructing the object. There is no computed wrapper and no need to list dependencies.", {source:`// v3
-text: (name = "<>data.name") => name.toUpperCase()
-
-// v4
-text: () => ref.data.name().toUpperCase()`}],
-      ["Preserve scope", "Map router.activePath to ref.router.activePath, this.label to ref.this.label and an item alias to ref.item.title. The prefix is the scope name, not a variable holding a particular component instance."],
-      ["Check behavior", "Write through scope.data in events. Test both branches of conditions, replacing nested objects, adding and removing rows, and leaving a route. Search for old strings, including <self> and <props>; there is no mode flag in v4. Select a specific leaf to narrow the dependency."],
     ],
   },
   {
