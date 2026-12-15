@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 320">
+  <defs>
+    <radialGradient id="bloom">
+      <stop stop-color="#7160ed" stop-opacity=".54"/><stop offset="1" stop-color="#6346f4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="body" cx=".24" cy=".09" r=".93">
+      <stop stop-color="#f7edff"/><stop offset=".16" stop-color="#c2bfff"/>
+      <stop offset=".38" stop-color="#9281fc"/><stop offset=".6" stop-color="#654ad4"/>
+      <stop offset=".78" stop-color="#352375"/><stop offset="1" stop-color="#120f2e"/>
+    </radialGradient>
+    <radialGradient id="rim">
+      <stop offset=".88" stop-color="#887bff" stop-opacity="0"/><stop offset="1" stop-color="#b5cbff" stop-opacity=".65"/>
+    </radialGradient>
+    <linearGradient id="ring">
+      <stop stop-color="#94d8ff"/><stop offset=".48" stop-color="#ebeaff"/><stop offset="1" stop-color="#c9a0ff"/>
+    </linearGradient>
+    <path id="spark" d="M0-8Q1-1 7 0Q1 1 0 8Q-1 1-7 0Q-1-1 0-8" fill="#e3e3ff"/>
+    <pattern id="stars" width="97" height="91" patternUnits="userSpaceOnUse">
+      <g fill="#c1bdff"><circle cx="22" cy="14" r="1"/><circle cx="54" cy="34" r=".8"/><circle cx="11" cy="62" r=".5"/><circle cx="88" cy="75" r="1.2"/><circle cx="75" cy="9" r=".65"/><circle cx="44" cy="81" r=".5"/></g>
+    </pattern>
+    <clipPath id="globe"><circle r="81"/></clipPath>
+  </defs>
+  <ellipse cx="239" cy="156" rx="205" ry="160" fill="url(#bloom)"/>
+  <ellipse cx="224" cy="159" rx="212" ry="151" fill="url(#stars)" opacity=".7"/>
+  <g transform="translate(237 157) rotate(-24)">
+    <g fill="none" stroke="#a296ff">
+      <ellipse rx="221" ry="103" stroke-dasharray="2 5" opacity=".4"/>
+      <ellipse rx="193" ry="77" opacity=".37"/>
+      <ellipse rx="163" ry="47" opacity=".52"/>
+      <ellipse rx="147" ry="36" stroke-width="3" stroke="url(#ring)" opacity=".75"/>
+    </g>
+    <circle r="81" fill="url(#body)"/>
+    <g clip-path="url(#globe)" fill="none" stroke="#d7cbff">
+      <path d="M-92-45Q-36 9 94-37M-97-5Q-71 34 93 15M-87 37Q-62 55 90 38" opacity=".09" stroke-width="12"/>
+      <path d="M-85-57Q-30-5 87-51M-98-30Q-47 12 97-22M-90 6Q-49 38 99 12M-90 47Q-46 67 92 49" opacity=".19" stroke-width="2"/>
+    </g>
+    <circle r="81" fill="url(#rim)"/>
+    <g fill="none" stroke="url(#ring)">
+      <path d="M-147 0a147 36 0 0 0 294 0" stroke-width="5"/>
+      <path d="M-163 0a163 47 0 0 0 326 0" opacity=".65"/>
+      <path d="M-140 0a140 30 0 0 0 280 0" opacity=".75"/>
+      <path d="M-149 0a149 41 0 0 0 298 0" opacity=".6"/>
+    </g>
+    <circle cx="-178" cy="-30" r="8" fill="url(#body)"/>
+    <circle cx="144" cy="51" r="13" fill="url(#body)"/>
+    <circle cx="-132" cy="56" r="3.5" fill="#77d5ff"/>
+    <circle cx="114" cy="-62" r="4" fill="#d8c6ff"/>
+  </g>
+  <use href="#spark" x="94" y="103"/><use href="#spark" x="341" y="246"/>
+  <use href="#spark" x="265" y="37"/><use href="#spark" x="141" y="248"/>
+</svg>

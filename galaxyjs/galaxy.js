@@ -1,4 +1,4 @@
-//#region src/runtime.js
+// src/runtime.js
 var e = {};
 function t(t) {
 	if (!t) throw Error("Module meta data or constructor is missing");
@@ -9,8 +9,7 @@ function t(t) {
 		a || (e[i] = a = fetch(i).then((e) => e.ok ? e : (console.error(e.statusText, i), r(e.statusText))).catch(r)), a.then((e) => e.clone().text()).then(() => t).then(n).catch(r);
 	});
 }
-//#endregion
-//#region src/utils.js
+// src/utils.js
 function n() {}
 var r = Object.defineProperty, i = Reflect.deleteProperty, a = Object.keys, o = Array.prototype.concat.bind([]), s = Array.prototype.slice, c = 36, l = 4, u = c ** l - 1, d = 4096, f = Array.from({ length: d }, (e, t) => t.toString(c).padStart(l, "0"));
 function p(e) {
@@ -24,7 +23,7 @@ function m(e) {
 	t.__proto__ = e.__proto__;
 	for (let n in e) if (e.hasOwnProperty(n)) {
 		let r = e[n];
-		r instanceof Promise || r?.__singleton__ ? t[n] = r : typeof r == "object" && r ? n === "animations" && r && typeof r == "object" ? t[n] = r : t[n] = m(r) : t[n] = r;
+		t[n] = r instanceof Promise || r?.__singleton__ ? r : typeof r == "object" && r ? n === "animations" && r && typeof r == "object" ? r : m(r) : r;
 	}
 	return t;
 }
@@ -36,66 +35,64 @@ function g(e) {
 function _(e, t) {
 	return e === "svg" || t && t.blueprint.tag === "svg" ? document.createElementNS("http://www.w3.org/2000/svg", e) : e === "comment" ? document.createComment("ViewNode") : document.createElement(e);
 }
-//#endregion
-//#region src/dom-scheduler.js
-var v = {}, ee = [], te = [], y = [], b = !0, x = !1, S = 0, C = 0, w, ne = function(e, t) {
+// src/dom-scheduler.js
+var v = {}, ee = [], te = [], y = [], ne = !0, b = !1, x = 0, S = 0, C, re = function(e, t) {
 	if (t) return e();
-	this.length ? this.shift()(ne.bind(this, e)) : e();
-}, re = function() {
+	this.length ? this.shift()(re.bind(this, e)) : e();
+}, ie = function() {
 	if (this.length) {
 		let e = v[this.shift()];
-		if (!e.length) return T.call(this);
-		ne.call(e, T.bind(this), x);
-	} else b = !0, C = 0, S = 0;
-}, T = function() {
-	if (x) return x = !1, S = 0, T.call(y);
+		if (!e.length) return w.call(this);
+		re.call(e, w.bind(this), b);
+	} else ne = !0, S = 0, x = 0;
+}, w = function() {
+	if (b) return b = !1, x = 0, w.call(y);
 	let e = performance.now();
-	C ||= e, S += e - C, C = e, S > 2 ? (S = 0, w &&= (clearTimeout(w), null), w = setTimeout((e) => {
-		C = e, re.call(this);
-	})) : re.call(this);
+	S ||= e, x += e - S, S = e, x > 2 ? (x = 0, C &&= (clearTimeout(C), null), C = setTimeout((e) => {
+		S = e, ie.call(this);
+	})) : ie.call(this);
 };
-function ie(e, t) {
+function ae(e, t) {
 	return e > t;
 }
-function ae(e, t) {
+function oe(e, t) {
 	return e < t;
 }
-function oe(e, t, n) {
+function se(e, t, n) {
 	let r = 0, i = e.length - 1, a = 0;
 	for (; r <= i;) {
-		let o = Math.floor((r + i) / 2), s = e[o];
-		n(t, s) ? a = r = o + 1 : (a = o, i = o - 1);
+		let o = Math.floor((r + i) / 2);
+		n(t, e[o]) ? a = r = o + 1 : (a = o, i = o - 1);
 	}
 	return a;
 }
-function se(e, t) {
-	return t < e[0] ? 0 : t > e[e.length - 1] ? e.length : oe(e, t, ie);
-}
 function ce(e, t) {
-	return t > e[0] ? 0 : t < e[e.length - 1] ? e.length : oe(e, t, ae);
+	return t < e[0] ? 0 : t > e[e.length - 1] ? e.length : se(e, t, ae);
 }
-function le(e, t, n, r) {
+function le(e, t) {
+	return t > e[0] ? 0 : t < e[e.length - 1] ? e.length : se(e, t, oe);
+}
+function ue(e, t, n, r) {
 	e in v ? v[e].push(t) : (v[e] = [t], n.splice(r(n, e), 0, e));
 }
-var E = 0;
-function ue() {
-	E !== 0 && (clearTimeout(E), E = 0), y = o(te, ee), E = setTimeout(() => {
-		b && (b = !1, T.call(y));
+var T = 0;
+function de() {
+	T !== 0 && (clearTimeout(T), T = 0), y = o(te, ee), T = setTimeout(() => {
+		ne && (ne = !1, w.call(y));
 	});
 }
+function E(e, t) {
+	b = !0, ue("<" + e, t, te, le), de();
+}
 function D(e, t) {
-	x = !0, le("<" + e, t, te, ce), ue();
+	b = !0, ue(">" + e, t, ee, ce), de();
 }
-function O(e, t) {
-	x = !0, le(">" + e, t, ee, se), ue();
-}
-function de() {
+function fe() {
 	return "@" + performance.now();
 }
-//#endregion
-//#region src/properties/animations.property.js
-var k, A;
-if (!window.gsap) A = function() {}, k = {
+// src/properties/animations.property.js
+var O, k;
+if (!window.gsap) k = function() {}, O = {
 	type: "prop",
 	key: "animations",
 	update: function(e, t) {
@@ -134,7 +131,7 @@ else {
 		return n.blueprint.animations && n.blueprint.animations.enter && gsap.getTweensOf(n.node).length ? !0 : e(t.parent);
 	}
 	let t = document.body;
-	k = {
+	O = {
 		type: "prop",
 		key: "animations",
 		update: function(e, t) {
@@ -199,7 +196,7 @@ else {
 		r(a), u.installGSAPAnimation(e, "leave", t, n);
 	}
 	function o(e, t, n, r, i, a) {
-		(i ? O : D)(e.index, (o) => {
+		(i ? D : E)(e.index, (o) => {
 			let s = !!t[n];
 			i && (!e.node.classList.contains(a) || s) ? u.setupOnComplete(r.to || r.from, () => {
 				e.node.classList.add(a);
@@ -288,10 +285,11 @@ else {
 			n.type && n.type !== t && o.position && o.position.indexOf("=") !== -1 && (o.position = o.startPosition);
 			let i = n.timeline.getChildren(!1);
 			return i.length && i[i.length - 1].data === "timeline:start" && (o.position = "+=0"), n.type = t, n.add(e, o, r);
-		} else return u.createSimpleAnimation(e, o, r);
+		}
+		return u.createSimpleAnimation(e, o, r);
 	};
 	let l = {};
-	A = function(e, t) {
+	k = function(e, t) {
 		l[e] = t;
 		let n = u.ANIMATIONS[e];
 		n && n.setupLabels(t);
@@ -350,28 +348,28 @@ else {
 				let n = u.addCallbackScope(t.to, e);
 				i = gsap.to(e.node, n);
 			}
-			if (n) if (i.vars.onComplete) {
-				let e = i.vars.onComplete;
-				i.vars.onComplete = function() {
-					e.apply(this, arguments), n();
-				};
-			} else i.vars.onComplete = n;
+			if (n) {
+				if (i.vars.onComplete) {
+					let e = i.vars.onComplete;
+					i.vars.onComplete = function() {
+						e.apply(this, arguments), n();
+					};
+				} else i.vars.onComplete = n;
+			}
 			let a = this.parsePosition(t.position), o = r.timeline.getChildren(!1), s = o[0];
 			return o.length === 0 ? r.timeline.add(i, a && a.indexOf("-=") === -1 ? a : null) : (o.length === 1 && !s.hasOwnProperty("timeline") && s.getChildren(!1).length === 0 && r.timeline.clear(!1), r.timeline.add(i, a)), r.name === "<user-defined>" || (r.started ? r.timeline.paused() && r.timeline.resume() : (r.started = !0, r.timeline.resume())), i;
 		}
 	};
 }
-//#endregion
-//#region src/uri.js
-function fe(e) {
+// src/uri.js
+function pe(e) {
 	let t = document.createElement("a");
 	t.href = e;
 	let n = /\/([^\t\n]+\/)/g.exec(t.pathname);
 	this.parsedURL = t.href, this.path = n ? n[1] : "/", this.base = window.location.pathname, this.protocol = t.protocol;
 }
-//#endregion
-//#region src/observer.js
-var j = class {
+// src/observer.js
+var A = class {
 	constructor(e) {
 		this.context = e, this.subjectsActions = {}, this.allSubjectAction = [];
 		let t = "__observers__";
@@ -402,7 +400,7 @@ var j = class {
 			e.notify(t, n);
 		});
 	}
-}, M = {
+}, j = {
 	tag: { type: "none" },
 	node: { type: "none" },
 	props: { type: "none" },
@@ -436,20 +434,19 @@ var j = class {
 	onblur: { type: "event" },
 	onreset: { type: "event" },
 	onsubmit: { type: "event" }
-}, pe = /* @__PURE__ */ "text.comment.a.abbr.acronym.address.applet.area.article.aside.audio.b.base.basefont.bdi.bdo.bgsound.big.blink.blockquote.body.br.button.canvas.caption.center.cite.code.col.colgroup.content.data.datalist.dd.decorator.del.details.dfn.dir.div.dl.dt.element.em.embed.fieldset.figcaption.figure.font.footer.form.frame.frameset.h1.h2.h3.h4.h5.h6.head.header.hgroup.hr.html.i.iframe.img.input.ins.isindex.kbd.keygen.label.legend.li.link.listing.main.map.mark.marquee.menu.menuitem.meta.meter.nav.nobr.noframes.noscript.object.ol.optgroup.option.output.p.param.plaintext.pre.progress.q.rp.rt.ruby.s.samp.script.section.select.shadow.small.source.spacer.span.strike.strong.style.sub.summary.sup.table.tbody.td.template.textarea.tfoot.th.thead.time.title.tr.track.tt.u.ul.var.video.wbr.xmp".split(".");
-//#endregion
-//#region src/properties/data.reactive.js
-function me(e, t) {
+}, me = /* @__PURE__ */ "text.comment.a.abbr.acronym.address.applet.area.article.aside.audio.b.base.basefont.bdi.bdo.bgsound.big.blink.blockquote.body.br.button.canvas.caption.center.cite.code.col.colgroup.content.data.datalist.dd.decorator.del.details.dfn.dir.div.dl.dt.element.em.embed.fieldset.figcaption.figure.font.footer.form.frame.frameset.h1.h2.h3.h4.h5.h6.head.header.hgroup.hr.html.i.iframe.img.input.ins.isindex.kbd.keygen.label.legend.li.link.listing.main.map.mark.marquee.menu.menuitem.meta.meter.nav.nobr.noframes.noscript.object.ol.optgroup.option.output.p.param.plaintext.pre.progress.q.rp.rt.ruby.s.samp.script.section.select.shadow.small.source.spacer.span.strike.strong.style.sub.summary.sup.table.tbody.td.template.textarea.tfoot.th.thead.time.title.tr.track.tt.u.ul.var.video.wbr.xmp".split(".");
+// src/properties/data.reactive.js
+function he(e, t) {
 	if (typeof t == "object" && t) {
 		let n = {};
 		for (let e in t) {
 			let r = t[e];
-			typeof r == "object" ? n[e] = JSON.stringify(r) : n[e] = r;
+			n[e] = typeof r == "object" ? JSON.stringify(r) : r;
 		}
 		Object.assign(e.dataset, n);
 	} else e.dataset = null;
 }
-var he = {
+var ge = {
 	type: "reactive",
 	key: "data",
 	getConfig: function(e, t) {
@@ -462,72 +459,102 @@ var he = {
 	},
 	install: function(e) {
 		if (e.scope.data === e.subjects) throw Error("It is not allowed to use Scope.data as data value");
-		if (!this.blueprint.module) {
-			e.reactiveData = J(this, e.subjects, e.scope, !0), new j(e.reactiveData).onAll(() => {
-				me(this.node, e.reactiveData);
-			});
-			return;
-		}
-		return Object.assign(this.data, e.subjects), !1;
+		if (!this.blueprint.module) e.reactiveData = J(this, e.subjects, e.scope, !0), new A(e.reactiveData).onAll(() => {
+			he(this.node, e.reactiveData);
+		});
+		else return Object.assign(this.data, e.subjects), !1;
 	},
 	update: function(e, t, n) {
-		n && (t = n()), e.subjects === t && (t = e.reactiveData), me(this.node, t);
+		n && (t = n()), e.subjects === t && (t = e.reactiveData), he(this.node, t);
 	}
-}, ge = {
+}, _e = Symbol("text"), ve = {
 	type: "prop",
 	key: "nodeValue"
-}, _e = {
+}, ye = {
 	type: "prop",
 	key: "nodeValue"
-}, ve = {
+}, be = {
 	type: "prop",
 	key: "text",
 	update: function(e, t) {
 		let n = t ?? "";
 		n instanceof Object && (n = JSON.stringify(n));
-		let r = e.node, i = r["<>text"];
+		let r = e.node, i = r[_e];
 		if (i) i.nodeValue = n;
 		else {
-			let e = r["<>text"] = document.createTextNode(n);
+			let e = r[_e] = document.createTextNode(n);
 			r.insertBefore(e, r.firstChild);
 		}
 	}
-}, ye = /=\s*'<([^\[\]<>]*)>(.*)'/m, be = /=\s*'=\s*"<([^\[\]<>]*)>(.*)"/m, xe = /^\(\s*([^)]+?)\s*\)|^function.*\(\s*([^)]+?)\s*\)/m, Se = /^<([^\[\]<>]*)>\s*([^<>]*)\s*$|^=\s*([^\[\]<>]*)\s*$/;
-function N(e) {
-	let t = [], n = [], r = [], i = !1, a = typeof e, o = null;
-	if (a === "string") {
-		let i = e.match(Se);
-		i && (r = [i[1]], t = [i[2]], n = [e]);
-	} else if (a === "function") {
-		i = !0, o = e;
-		let a = e.toString().match(xe);
-		a && (n = (a[1] || a[2]).split(",").map((e) => {
-			let n = e.indexOf("\"") === -1 ? e.match(ye) : e.match(be);
-			if (n) return r.push(n[1]), t.push(n[2]), "<>" + n[2];
-		}));
-	}
-	return {
-		propertyKeys: t,
-		propertyValues: n,
-		bindTypes: r,
-		handler: o,
-		isExpression: i,
-		expressionFn: null
+}, M = /* @__PURE__ */ new WeakMap(), N;
+function xe(e) {
+	let t = /* @__PURE__ */ new Map(), n = (...t) => {
+		if (t.length) throw TypeError("Refs are read-only; write to scope.data instead.");
+		if (!N) throw Error(`ref.${e.join(".")}() can only be read in a synchronous binding expression.`);
+		return N(e);
 	};
+	delete n.name, delete n.length;
+	let r = new Proxy(Object.freeze(n), { get(n, r) {
+		if (typeof r == "string" && r !== "then" && r !== "toJSON") return t.has(r) || t.set(r, xe(Object.freeze([...e, r]))), t.get(r);
+	} });
+	return M.set(r, e), r;
 }
-//#endregion
-//#region src/properties/checked.property.js
+var P = xe(Object.freeze([]));
+function F(e) {
+	return M.get(e);
+}
+function Se(e, t, n, r) {
+	let i = /* @__PURE__ */ new Map(), a = 0, o = !1, s = !1;
+	function c() {
+		o || s || (o = !0, queueMicrotask(d));
+	}
+	function l(e) {
+		let t = i.get(e);
+		if (!t) {
+			let { rd: r, key: a } = n(e);
+			t = {
+				rd: r,
+				key: a,
+				unsubscribe: r.subscribe(a, c)
+			}, i.set(e, t);
+		}
+		return t.seen = a, t.rd.data[t.key];
+	}
+	function u() {
+		s = !0;
+		for (let e of i.values()) e.unsubscribe();
+		i.clear();
+	}
+	function d() {
+		if (s) return;
+		o = !1, a++;
+		let n = N;
+		N = l;
+		let c;
+		try {
+			if (c = t.call(e, e.data), M.has(c)) throw TypeError("Call the ref inside an expression, or bind it directly.");
+		} catch (e) {
+			throw u(), e;
+		} finally {
+			N = n;
+		}
+		for (let [e, t] of i) t.seen !== a && (t.unsubscribe(), i.delete(e));
+		r(c);
+	}
+	d(), i.size && e.bindings.push(u);
+}
+// src/properties/checked.property.js
 var Ce = {
 	type: "prop",
 	key: "checked",
 	beforeActivate: function(e, t, n, r) {
 		if (!t) return;
 		if (r && e.blueprint.tag === "input") throw Error("input.checked property does not support binding expressions because it must be able to change its data.\nIt uses its bound value as its `model` and expressions can not be used as model.\n");
-		let i = N(e.blueprint.checked).propertyKeys[0].split(".").pop(), a = e.node;
+		let i = F(e.blueprint.checked).at(-1), a = e.node;
 		a.addEventListener("change", function() {
 			let e = t.data[i];
 			if (e instanceof Array && a.type !== "radio") {
-				let n = a.hasAttribute("value") ? a.value : !0;
+				let n = !a.hasAttribute("value") || a.value;
 				e instanceof Array ? e.indexOf(n) === -1 ? e.push(n) : e.splice(e.indexOf(n), 1) : t.data[i] = [n];
 			} else a.hasAttribute("value") ? t.data[i] = a.checked ? a.value : null : t.data[i] = a.checked;
 		});
@@ -537,7 +564,7 @@ var Ce = {
 		e.rendered.then(function() {
 			if (t instanceof Array) {
 				if (n.type === "radio") return console.error("Inputs with type `radio` can not provide array as a value."), console.warn("Read about radio input at: https://developer.mozilla.org/en-US/docs/Web/HTML/Element/input/radio");
-				let e = n.hasAttribute("value") ? n.value : !0;
+				let e = !n.hasAttribute("value") || n.value;
 				n.checked = t.indexOf(e) !== -1;
 			} else n.hasAttribute("value") ? n.checked = t === n.value : n.checked = t;
 		});
@@ -555,13 +582,13 @@ var Ce = {
 	},
 	install: function(e) {
 		if (this.virtual || e.subjects === null || e.subjects instanceof Array || typeof e.subjects != "object") return !0;
-		let t = this, n = e.reactiveClasses = J(t, e.subjects, e.scope, !0), r = e.observer = new j(n), i = t.blueprint.animations || {}, a = !!window.gsap.config;
+		let t = this, n = e.reactiveClasses = J(t, e.subjects, e.scope, !0), r = e.observer = new A(n), i = t.blueprint.animations || {}, a = !!window.gsap.config;
 		return t.blueprint.renderConfig.applyClassListAfterRender ? t.rendered.then(() => {
 			r.onAll((e) => {
-				a && (i["add:" + e] || i["remove:" + e]) || P(t, n);
+				a && (i["add:" + e] || i["remove:" + e]) || I(t, n);
 			});
 		}) : r.onAll((e) => {
-			a && (i["add:" + e] || i["remove:" + e]) || P(t, n);
+			a && (i["add:" + e] || i["remove:" + e]) || I(t, n);
 		}), !0;
 	},
 	update: function(e, t, n) {
@@ -570,8 +597,8 @@ var Ce = {
 		if (n && (t = n()), typeof t == "string" || t == null) return i.className = t;
 		if (t instanceof Array) return i.className = t.join(" ");
 		e.subjects === t && (t = e.reactiveClasses), r.blueprint.renderConfig.applyClassListAfterRender ? r.rendered.then(() => {
-			P(r, t);
-		}) : P(r, t);
+			I(r, t);
+		}) : I(r, t);
 	}
 };
 function Te(e) {
@@ -583,20 +610,18 @@ function Te(e) {
 		return t;
 	}
 }
-function P(e, t) {
+function I(e, t) {
 	let n = e.node.className || [], r = Te(t);
 	JSON.stringify(n) !== JSON.stringify(r) && (e.node.className = r.join(" "));
 }
-//#endregion
-//#region src/dom-apply.js
+// src/dom-apply.js
 function Ee(e, t, n) {
 	t != null && t !== !1 ? e.node.setAttribute(n, t === !0 ? "" : t) : e.node.removeAttribute(n);
 }
 function De(e, t, n) {
 	e.node[n] = t;
 }
-//#endregion
-//#region src/properties/disabled.property.js
+// src/properties/disabled.property.js
 var Oe = {
 	type: "attr",
 	key: "disabled",
@@ -632,14 +657,14 @@ var Oe = {
 			scope: e
 		};
 	},
-	install: function() {
-		return !0;
+	install: function(e) {
+		return this.bindings.push(() => e.loadedModule?.destroy()), !0;
 	},
 	update: function(e, t, n) {
 		let r = this;
 		if (n && (t = n()), t !== void 0) {
 			if (typeof t != "object") return console.error("module property only accept objects as value", t);
-			t && e.moduleMeta && t.path === e.moduleMeta.path || ((!t || t !== e.moduleMeta) && (je(r), e.loadedModule &&= (e.loadedModule.destroy(), null)), !r.virtual && t && t.path && t !== e.moduleMeta && O(r.index, (n) => {
+			t && e.moduleMeta && t.path === e.moduleMeta.path || (t && t === e.moduleMeta || (je(r), e.loadedModule &&= (e.loadedModule.destroy(), null)), !r.virtual && t && t.path && t !== e.moduleMeta && D(r.index, (n) => {
 				Me.call(null, r, e, t, n);
 			}), e.moduleMeta = t);
 		}
@@ -656,7 +681,7 @@ function je(e) {
 	e.clean(e.hasAnimation(t));
 }
 function Me(e, t, n, r) {
-	let i = new fe(n.path), a = t.scope, o = t.scope;
+	let i = new pe(n.path), a = t.scope, o = t.scope;
 	for (typeof n.onInvoke == "function" && n.onInvoke.call(); a;) {
 		if (o instanceof Z || (o = new Z({
 			id: "repeat-item",
@@ -671,8 +696,7 @@ function Me(e, t, n, r) {
 		console.error(e), r();
 	});
 }
-//#endregion
-//#region src/properties/on.property.js
+// src/properties/on.property.js
 var Ne = {
 	type: "prop",
 	key: "on",
@@ -688,7 +712,7 @@ var Ne = {
 			}
 		}
 	}
-}, F = class e {
+}, L = class e {
 	static lastId = 0;
 	constructor() {
 		this.id = e.lastId++, e.lastId > 1e8 && (e.lastId = 0), this.init = null, this.original = null, this.returnValue = null, this.params = [], this.type = "reset";
@@ -720,20 +744,9 @@ var Ne = {
 		let t = this;
 		if (e.data) {
 			if (e.as === "data") throw Error("`data` is an invalid value for repeat.as property. Please choose a different value.`");
-			t.localPropertyNames.add(e.as), t.localPropertyNames.add(e.indexAs);
-			let n = N(e.data);
-			if (n.propertyKeys.length) q(t, "repeat", void 0, e.scope, n, t), n.propertyKeys.forEach((n) => {
-				try {
-					let r = ht(e.scope, n);
-					t.finalize.push(() => {
-						r.removeNode(t);
-					});
-				} catch (e) {
-					console.error("Could not find: " + n + "\n", e);
-				}
-			});
+			if (t.localPropertyNames.add(e.as), t.localPropertyNames.add(e.indexAs), typeof e.data == "function") ft(t, "repeat", e.data, e.scope);
 			else if (e.data instanceof Array) {
-				let n = t.setters.repeat = St(Pe, t, e.data, null), r = new F();
+				let n = t.setters.repeat = ht(Pe, t, e.data, null), r = new L();
 				r.params = e.data, e.data.changes = r, n(e.data);
 			}
 		}
@@ -744,31 +757,31 @@ var Ne = {
 		if (n) {
 			if (t = n(), t === void 0) return;
 			if (t === null) throw Error("Invalid return type: " + t + "\nThe expression function for `repeat.data` must return an instance of Array or Galaxy.View.ArrayChange or undefined");
-			if (t instanceof F) r = t;
+			if (t instanceof L) r = t.init ? t.init.getInstance() : t;
 			else if (t instanceof Array) {
-				let e = new F();
-				e.original = t, e.type = "reset", e.params = t, r = t.changes = e;
+				let e = new L();
+				e.original = t, e.type = "reset", e.params = t, r = e;
 			} else if (t instanceof Object) {
 				let e = Object.entries(t).map(([e, t]) => ({
 					key: e,
 					value: t
-				})), n = new F();
-				n.original = e, n.type = "reset", n.params = e, r = t.changes = n;
+				})), n = new L();
+				n.original = e, n.type = "reset", n.params = e, r = n;
 			} else r = {
 				type: "reset",
 				params: []
 			};
-		} else if (t instanceof F) r = t;
+		} else if (t instanceof L) r = t;
 		else if (t instanceof Array) r = t.changes;
 		else if (t instanceof Object) {
 			let e = Object.entries(t).map(([e, t]) => ({
 				key: e,
 				value: t
 			}));
-			r = new F(), r.original = e, r.type = "reset", r.params = e;
+			r = new L(), r.original = e, r.type = "reset", r.params = e;
 		}
-		if (r && !(r instanceof F)) return console.warn("%crepeat %cdata is not a type of ArrayChange\ndata: " + e.data + "\n%ctry '" + e.data + ".changes'\n", "color:black;font-weight:bold", null, "color:green;font-weight:bold");
-		(!r || typeof r == "string") && (r = {
+		if (r && !(r instanceof L)) return console.warn("%crepeat %cdata is not a type of ArrayChange\ndata: " + e.data + "\n%ctry '" + e.data + ".changes'\n", "color:black;font-weight:bold", null, "color:green;font-weight:bold");
+		r && typeof r != "string" || (r = {
 			id: 0,
 			type: "reset",
 			params: []
@@ -786,11 +799,12 @@ function Fe(e, t, n) {
 		t.trackMap = t.trackMap.filter(function(n, r) {
 			return e.indexOf(n) === -1 && t.nodes[r] ? (a.push(t.nodes[r]), !1) : !0;
 		});
-		let o = new F();
+		let o = new L();
 		return o.init = n.init, o.type = n.type, o.original = n.original, o.params = n.params, o.__rd__ = n.__rd__, o.type === "reset" && o.params.length && (o.type = "push"), t.nodes = t.nodes.filter(function(e) {
 			return a.indexOf(e) === -1;
 		}), K(a, r), o;
-	} else if (n.type === "reset") {
+	}
+	if (n.type === "reset") {
 		let e = t.nodes.slice(0);
 		t.nodes = [], K(e, r);
 		let i = Object.assign({}, n);
@@ -840,49 +854,44 @@ function Ie(e, t, n) {
 	let g = e.view;
 	if (m instanceof Array) {
 		let n = m.slice(0);
-		if (d) if (d === !0) for (let e = 0, d = m.length; e < d; e++) {
-			let d = n[e], m = s.indexOf(d);
-			if (m !== -1) {
-				t.nodes[m].data._index = m;
-				continue;
+		if (d) {
+			if (d === !0) for (let e = 0, d = m.length; e < d; e++) {
+				let d = n[e], m = s.indexOf(d);
+				m === -1 ? R(g, f, o, c, d, l, e, r, a[e] || p, h, u, i) : t.nodes[m].data._index = m;
 			}
-			I(g, f, o, c, d, l, e, r, a[e] || p, h, u, i);
-		}
-		else for (let e = 0, _ = m.length; e < _; e++) {
-			let m = n[e], _ = s.indexOf(m[d]);
-			if (_ !== -1) {
-				t.nodes[_].data._index = _;
-				continue;
+			else for (let e = 0, _ = m.length; e < _; e++) {
+				let m = n[e], _ = s.indexOf(m[d]);
+				_ === -1 ? R(g, f, o, c, m, l, e, r, a[e] || p, h, u, i) : t.nodes[_].data._index = _;
 			}
-			I(g, f, o, c, m, l, e, r, a[e] || p, h, u, i);
-		}
-		else for (let e = 0, t = m.length; e < t; e++) I(g, f, o, c, n[e], l, e, r, a[e] || p, h, u, i);
-		t.onComplete && O(e.index, (e) => {
+		} else for (let e = 0, t = m.length; e < t; e++) R(g, f, o, c, n[e], l, e, r, a[e] || p, h, u, i);
+		t.onComplete && D(e.index, (e) => {
 			t.onComplete(u), e();
 		});
 	}
 }
 function Le(e, t, n) {
-	let r = pt(e);
+	let r = dt(e);
 	return r[t] = n, r;
 }
-function I(e, t, n, r, i, a, o, s, c, l, u, d) {
+function R(e, t, n, r, i, a, o, s, c, l, u, d) {
 	let f = Le(n, r, i), p = m(t);
 	f[a] = o;
 	let h = e.createNode(p, f, s, c);
 	l.call(u, h, d[o], f[r]);
 }
-//#endregion
-//#region src/properties/selected.property.js
+// src/properties/selected.property.js
 var Re = {
 	type: "prop",
 	key: "selected",
 	beforeActivate: function(e, t, n, r) {
 		if (t) {
 			if (r && e.blueprint.tag === "select") throw Error("select.selected property does not support binding expressions because it must be able to change its data.\nIt uses its bound value as its `model` and expressions can not be used as model.\n");
-			e.blueprint.tag === "select" && (N(e.blueprint.selected).propertyKeys[0].split(".").pop(), e.node.addEventListener("change", (t) => {
-				console.log(e.node, "SELECTED", t);
-			}));
+			if (e.blueprint.tag === "select") {
+				let n = F(e.blueprint.selected).at(-1), r = e.node;
+				r.addEventListener("change", () => {
+					t.data[n] = r.value;
+				});
+			}
 		}
 	},
 	update: function(e, t) {
@@ -910,8 +919,8 @@ var Re = {
 	install: function(e) {
 		if (this.virtual || e.subjects === null || e.subjects instanceof Array || typeof e.subjects != "object") return !0;
 		let t = this.node, n = e.reactiveStyle = J(this, e.subjects, e.scope, !0);
-		return new j(n).onAll(() => {
-			L(t, n);
+		return new A(n).onAll(() => {
+			z(t, n);
 		}), !0;
 	},
 	update: function(e, t, n) {
@@ -920,13 +929,13 @@ var Re = {
 		if (n && (t = n()), typeof t == "string") return r.style = t;
 		if (t instanceof Array) return r.style = t.join(";");
 		if (t instanceof Promise) t.then(function(e) {
-			L(r, e);
+			z(r, e);
 		});
 		else if (t === null) return r.removeAttribute("style");
-		e.subjects === t && (t = e.reactiveStyle), L(r, t);
+		e.subjects === t && (t = e.reactiveStyle), z(r, t);
 	}
 };
-function L(e, t) {
+function z(e, t) {
 	if (t instanceof Object) for (let n in t) {
 		let r = t[n];
 		r instanceof Promise ? r.then((t) => {
@@ -935,22 +944,32 @@ function L(e, t) {
 	}
 	else e.style = t;
 }
-//#endregion
-//#region src/properties/value.property.js
+// src/properties/value.property.js
 var He = [
 	"radio",
 	"checkbox",
 	"button",
 	"reset",
 	"submit"
-], Ue = { type: "none" }, We = {
+];
+function Ue(e, t, n) {
+	return function() {
+		t.data[n] = e.value ? Number(e.value) : null;
+	};
+}
+function We(e, t) {
+	return function(n) {
+		e.data[t] = n.target.value;
+	};
+}
+j.data = ge, j.text_3 = ve, j.text_8 = ye, j.text = be, j.animations = O, j.checked = Ce, j.class = we, j.disabled = Oe, j.if = ke, j.module = Ae, j.on = Ne, j.repeat = Pe, j.selected = Re, j.style = Ve, j.style_3 = ze, j.style_8 = Be, j["value.config"] = { type: "none" }, j.value = {
 	type: "prop",
 	key: "value",
 	beforeActivate: function(e, t, n, r) {
 		let i = e.node;
 		if (!t || He.indexOf(i.type) !== -1) return;
 		if (r) throw Error("input.value property does not support binding expressions because it must be able to change its data.\nIt uses its bound value as its `model` and expressions can not be used as model.\n");
-		let a = N(e.blueprint.value).propertyKeys[0].split(".").pop();
+		let a = F(e.blueprint.value).at(-1);
 		if (i.tagName === "SELECT") {
 			let n = new MutationObserver(() => {
 				e.rendered.then(() => {
@@ -959,24 +978,13 @@ var He = [
 			});
 			n.observe(i, { childList: !0 }), e.finalize.push(() => {
 				n.disconnect();
-			}), i.addEventListener("change", Ke(t, a));
-		} else i.type === "number" || i.type === "range" ? i.addEventListener("input", Ge(i, t, a)) : i.addEventListener("input", Ke(t, a));
+			}), i.addEventListener("change", We(t, a));
+		} else i.type === "number" || i.type === "range" ? i.addEventListener("input", Ue(i, t, a)) : i.addEventListener("input", We(t, a));
 	},
 	update: function(e, t) {
-		(t !== e.node.value || !e.node.value) && (e.node.value = t ?? "");
+		t === e.node.value && e.node.value || (e.node.value = t ?? "");
 	}
-};
-function Ge(e, t, n) {
-	return function() {
-		t.data[n] = e.value ? Number(e.value) : null;
-	};
-}
-function Ke(e, t) {
-	return function(n) {
-		e.data[t] = n.target.value;
-	};
-}
-M.data = he, M.text_3 = ge, M.text_8 = _e, M.text = ve, M.animations = k, M.checked = Ce, M.class = we, M.disabled = Oe, M.if = ke, M.module = Ae, M.on = Ne, M.repeat = Pe, M.selected = Re, M.style = Ve, M.style_3 = ze, M.style_8 = Be, M["value.config"] = Ue, M.value = We, M.visible = {
+}, j.visible = {
 	type: "reactive",
 	key: "visible",
 	getConfig: function() {
@@ -990,57 +998,57 @@ M.data = he, M.text_3 = ge, M.text_8 = _e, M.text = ve, M.animations = k, M.chec
 			this.visible !== t && this.setVisibility(t);
 		});
 	}
-}, M._create = {
+}, j._create = {
 	type: "prop",
 	key: "_create",
 	getSetter: () => n
-}, M._render = {
+}, j._render = {
 	type: "prop",
 	key: "_render",
 	getSetter: () => n
-}, M._destroy = {
+}, j._destroy = {
 	type: "prop",
 	key: "_destroy",
 	getSetter: () => n
-}, M.renderConfig = {
+}, j.renderConfig = {
 	type: "prop",
 	key: "renderConfig"
 };
-var R = {
+var B = {
 	value: void 0,
 	configurable: !1,
 	enumerable: !1
-}, qe = {
+}, Ge = {
 	value: null,
 	configurable: !1,
 	enumerable: !1,
 	writable: !0
 };
-function Je(e, t, n) {
+function Ke(e, t, n) {
 	e.insertBefore(t, n);
 }
-function z(e, t) {
+function V(e, t) {
 	e.removeChild(t);
 }
-function B(e) {
+function H(e) {
 	let t = this;
-	e ? (t.node.parentNode && z(t.node.parentNode, t.node), t.placeholder.parentNode && z(t.placeholder.parentNode, t.placeholder), t.garbage.forEach(function(e) {
-		B.call(e, !0);
-	}), t.hasBeenDestroyed()) : (t.placeholder.parentNode || Je(t.node.parentNode, t.placeholder, t.node), t.node.parentNode && z(t.node.parentNode, t.node), t.garbage.forEach(function(e) {
-		B.call(e, !0);
+	e ? (t.node.parentNode && V(t.node.parentNode, t.node), t.placeholder.parentNode && V(t.placeholder.parentNode, t.placeholder), t.garbage.forEach(function(e) {
+		H.call(e, !0);
+	}), t.hasBeenDestroyed()) : (t.placeholder.parentNode || Ke(t.node.parentNode, t.placeholder, t.node), t.node.parentNode && V(t.node.parentNode, t.node), t.garbage.forEach(function(e) {
+		H.call(e, !0);
 	})), t.garbage = [];
 }
-V.GLOBAL_RENDER_CONFIG = {
+U.GLOBAL_RENDER_CONFIG = {
 	applyClassListAfterRender: !1,
 	renderDetached: !1
-}, V.cleanReferenceNode = function(e) {
+}, U.cleanReferenceNode = function(e) {
 	e instanceof Array ? e.forEach(function(e) {
-		V.cleanReferenceNode(e);
-	}) : e instanceof Object && (e.node = null, V.cleanReferenceNode(e.children));
+		U.cleanReferenceNode(e);
+	}) : e instanceof Object && (e.node = null, U.cleanReferenceNode(e.children));
 };
-function V(e, t, i, a) {
+function U(e, t, i, a) {
 	let o = this;
-	o.view = i, e.tag instanceof Node ? (o.node = e.tag, e.tag = e.tag.tagName) : o.node = _(e.tag || "div", t), "style" in o.node || (o.processEnterAnimation = n), o.blueprint = e, o.data = a instanceof Z ? {} : a, o.localPropertyNames = /* @__PURE__ */ new Set(), o.inputs = {}, o.virtual = !1, o.visible = !0, o.placeholder = g(e.tag || "div"), o.properties = /* @__PURE__ */ new Set(), o.inDOM = !1, o.setters = {}, o.parent = t, o.finalize = [], o.origin = !1, o.destroyOrigin = 0, o.transitory = !1, o.garbage = [], o.leaveWithParent = !1, o.onLeaveComplete = B.bind(o, !0), o._display = null, r(o, "cache", {
+	o.view = i, e.tag instanceof Node ? (o.node = e.tag, e.tag = e.tag.tagName) : o.node = _(e.tag || "div", t), "style" in o.node || (o.processEnterAnimation = n), o.blueprint = e, o.data = a instanceof Z ? {} : a, o.localPropertyNames = /* @__PURE__ */ new Set(), o.inputs = {}, o.virtual = !1, o.visible = !0, o.placeholder = g(e.tag || "div"), o.properties = /* @__PURE__ */ new Set(), o.bindings = [], o.inDOM = !1, o.setters = {}, o.parent = t, o.finalize = [], o.origin = !1, o.destroyOrigin = 0, o.transitory = !1, o.garbage = [], o.leaveWithParent = !1, o.onLeaveComplete = H.bind(o, !0), o._display = null, r(o, "cache", {
 		enumerable: !1,
 		configurable: !1,
 		value: {}
@@ -1054,9 +1062,9 @@ function V(e, t, i, a) {
 		o.hasBeenDestroyed = function() {
 			o.destroyed.resolved = !0, o.blueprint._destroy && o.blueprint._destroy.call(o, o.data), e();
 		};
-	}), o.destroyed.resolved = !1, o.blueprint.renderConfig = Object.assign({}, V.GLOBAL_RENDER_CONFIG, e.renderConfig || {}), qe.value = this.node, r(o.blueprint, "node", qe), R.value = this, o.node.__vn__ || (r(o.node, "__vn__", R), r(o.placeholder, "__vn__", R)), o.blueprint._create && o.blueprint._create.call(o, o.data);
+	}), o.destroyed.resolved = !1, o.blueprint.renderConfig = Object.assign({}, U.GLOBAL_RENDER_CONFIG, e.renderConfig || {}), Ge.value = this.node, r(o.blueprint, "node", Ge), B.value = this, o.node.__vn__ || (r(o.node, "__vn__", B), r(o.placeholder, "__vn__", B)), !o.blueprint.repeat && o.blueprint._create && o.blueprint._create.call(o, o.data);
 }
-V.prototype = {
+U.prototype = {
 	onLeaveComplete: null,
 	dump: function() {
 		let e = this.parent, t = this.garbage;
@@ -1071,7 +1079,7 @@ V.prototype = {
 	},
 	cloneBlueprint: function() {
 		let e = Object.assign({}, this.blueprint);
-		return V.cleanReferenceNode(e), r(e, "mother", {
+		return U.cleanReferenceNode(e), r(e, "mother", {
 			value: this.blueprint,
 			writable: !1,
 			enumerable: !1,
@@ -1089,15 +1097,12 @@ V.prototype = {
 		this.node.style.display = "none";
 	},
 	setInDOM: function(e) {
-		if (this.blueprint.renderConfig.renderDetached) {
-			O(this.index, (e) => {
-				this.blueprint.renderConfig.renderDetached = !1, this.hasBeenRendered(), e();
-			});
-			return;
-		}
-		if (this.inDOM = e, !this.virtual) {
+		if (this.blueprint.renderConfig.renderDetached) D(this.index, (e) => {
+			this.blueprint.renderConfig.renderDetached = !1, this.hasBeenRendered(), e();
+		});
+		else if (this.inDOM = e, !this.virtual) {
 			if (e) {
-				"style" in this.node && (this._display = this.node.style.display === "none" ? null : this.node.style.display, this.node.style.setProperty("display", "none")), this.node.parentNode || Je(this.placeholder.parentNode, this.node, this.placeholder.nextSibling), this.placeholder.parentNode && z(this.placeholder.parentNode, this.placeholder), O(this.index, (e) => {
+				"style" in this.node && (this._display = this.node.style.display === "none" ? null : this.node.style.display, this.node.style.setProperty("display", "none")), this.node.parentNode || Ke(this.placeholder.parentNode, this.node, this.placeholder.nextSibling), this.placeholder.parentNode && V(this.placeholder.parentNode, this.placeholder), D(this.index, (e) => {
 					this.hasBeenRendered(), this.processEnterAnimation(), e();
 				});
 				let e = this.getChildNodesAsc(), t = e.length;
@@ -1105,16 +1110,16 @@ V.prototype = {
 			} else if (!e && this.node.parentNode) {
 				this.origin = !0, this.transitory = !0;
 				let e = this.processLeaveAnimation, t = this.getChildNodes();
-				this.prepareLeaveAnimation(this.hasAnimation(t), t), D(this.index, (t) => {
-					this.processLeaveAnimation(B.bind(this, !1)), this.origin = !1, this.transitory = !1, this.processLeaveAnimation = e, t();
+				this.prepareLeaveAnimation(this.hasAnimation(t), t), E(this.index, (t) => {
+					this.processLeaveAnimation(H.bind(this, !1)), this.origin = !1, this.transitory = !1, this.processLeaveAnimation = e, t();
 				});
 			}
 		}
 	},
 	setVisibility: function(e) {
-		this.visible = e, e && !this.virtual ? O(this.index, (e) => {
+		this.visible = e, e && !this.virtual ? D(this.index, (e) => {
 			this.node.style.display = null, this.processEnterAnimation(), e();
-		}) : !e && this.node.parentNode && (this.origin = !0, this.transitory = !0, D(this.index, (e) => {
+		}) : !e && this.node.parentNode && (this.origin = !0, this.transitory = !0, E(this.index, (e) => {
 			this.populateHideSequence(), this.origin = !1, this.transitory = !1, e();
 		}));
 	},
@@ -1125,7 +1130,7 @@ V.prototype = {
 		this.view.createNode(e, t, this);
 	},
 	registerActiveProperty: function(e, t, n) {
-		this.properties.add(t), xt(this, e, t, n);
+		this.properties.add(t), mt(this, e, t, n);
 	},
 	snapshot: function(e) {
 		let t = this.node.getBoundingClientRect(), n = this.node.cloneNode(!0), r = {
@@ -1153,23 +1158,25 @@ V.prototype = {
 		let r = this;
 		if (e) {
 			if (r.processLeaveAnimation === n) r.origin ? r.processLeaveAnimation = function() {
-				B.call(r, !1);
-			} : r.destroyOrigin === 1 && B.call(r, !0);
+				H.call(r, !1);
+			} : r.destroyOrigin === 1 && H.call(r, !0);
 			else if (r.processLeaveAnimation !== n && !r.origin) for (let e = 0, r = t.length; e < r; e++) t[e].onLeaveComplete = n;
 		} else r.processLeaveAnimation = function() {
-			B.call(r, !r.origin);
+			H.call(r, !r.origin);
 		};
 	},
 	destroy: function(e) {
 		let t = this;
-		if (t.transitory = !0, t.parent.destroyOrigin === 0 ? t.destroyOrigin = 1 : t.destroyOrigin = 2, t.inDOM) {
+		if (t.transitory = !0, t.destroyOrigin = t.parent.destroyOrigin === 0 ? 1 : 2, t.inDOM) {
 			let n = t.getChildNodes();
 			e ||= t.hasAnimation(n), t.prepareLeaveAnimation(e, n), t.clean(e, n);
-		}
+		} else t.virtual || K(t.getChildNodes(), e);
 		t.properties.forEach((e) => e.removeNode(t));
+		for (let e of t.bindings) e();
+		t.bindings.length = 0;
 		let r = t.finalize.length;
 		for (let e = 0; e < r; e++) t.finalize[e].call(t);
-		D(t.index, (e) => {
+		E(t.index, (e) => {
 			t.processLeaveAnimation(t.destroyOrigin === 2 ? n : t.onLeaveComplete), t.localPropertyNames.clear(), t.properties.clear(), t.finalize = [], t.inDOM = !1, t.inputs = {}, t.view = null, t.parent = null, Reflect.deleteProperty(t.blueprint, "node"), e();
 		});
 	},
@@ -1190,14 +1197,14 @@ V.prototype = {
 		return e;
 	},
 	clean: function(e, t) {
-		t ||= this.getChildNodes(), K(t, e), D(this.index, (e) => {
+		t ||= this.getChildNodes(), K(t, e), E(this.index, (e) => {
 			let t = this.finalize.length;
 			for (let e = 0; e < t; e++) this.finalize[e].call(this);
 			this.finalize = [], e();
 		});
 	},
 	createNext: function(e) {
-		O(this.index, e);
+		D(this.index, e);
 	},
 	get index() {
 		let e = this.parent;
@@ -1219,12 +1226,30 @@ V.prototype = {
 		return this.inDOM ? this.node : this.placeholder;
 	}
 };
-//#endregion
-//#region src/setters/prop.js
-function Ye(e, t, n) {
-	let r = t.key, i = Xe(t.update || De, e, r);
+// src/setters/prop.js
+function qe(e, t, n) {
+	let r = t.key, i = Je(t.update || De, e, r);
 	return n ? function() {
-		i(n());
+		let e = n();
+		i(e);
+	} : i;
+}
+function Je(e, t, n) {
+	return function(r) {
+		if (r instanceof Promise) {
+			let i = function(r) {
+				e(t, r, n);
+			};
+			r.then(i).catch(i);
+		} else r instanceof Function ? e(t, r.call(t, t.data), n) : e(t, r, n);
+	};
+}
+// src/setters/attr.js
+function Ye(e, t, n) {
+	let r = t.key, i = Xe(t.update || Ee, e, r);
+	return n ? function() {
+		let e = n();
+		i(e);
 	} : i;
 }
 function Xe(e, t, n) {
@@ -1237,39 +1262,19 @@ function Xe(e, t, n) {
 		} else r instanceof Function ? e(t, r.call(t, t.data), n) : e(t, r, n);
 	};
 }
-//#endregion
-//#region src/setters/attr.js
-function Ze(e, t, n) {
-	let r = t.key, i = Qe(t.update || Ee, e, r);
-	return n ? function() {
-		i(n());
-	} : i;
+// src/setters/reactive.js
+function Ze(e, t, n, r) {
+	let i = t.key;
+	return Qe(t.update, e, e.cache[i], n, r);
 }
-function Qe(e, t, n) {
-	return function(r) {
-		if (r instanceof Promise) {
-			let i = function(r) {
-				e(t, r, n);
-			};
-			r.then(i).catch(i);
-		} else r instanceof Function ? e(t, r.call(t, t.data), n) : e(t, r, n);
-	};
-}
-//#endregion
-//#region src/setters/reactive.js
-function $e(e, t, n, r) {
-	let i = t.key, a = t.update, o = e.cache[i];
-	return et(a, e, o, n, r);
-}
-function et(e, t, n, r, i) {
+function Qe(e, t, n, r, i) {
 	let a = e.bind(t);
 	return function(e) {
 		return a(n, e, r, i);
 	};
 }
-//#endregion
-//#region src/reactive-data.js
-var tt = Array.prototype, nt = [
+// src/reactive-data.js
+var $e = Array.prototype, et = [
 	"push",
 	"pop",
 	"shift",
@@ -1277,7 +1282,7 @@ var tt = Array.prototype, nt = [
 	"splice",
 	"sort",
 	"reverse"
-], rt = [
+], tt = [
 	"push",
 	"pop",
 	"shift",
@@ -1287,7 +1292,7 @@ var tt = Array.prototype, nt = [
 	"reverse",
 	"changes",
 	"__rd__"
-], it = Object.keys, H = Object.defineProperty, at = function(e) {
+], nt = Object.keys, W = Object.defineProperty, rt = /* @__PURE__ */ new WeakSet(), it = function(e) {
 	return {
 		id: e || "Scope",
 		shadow: {},
@@ -1298,18 +1303,19 @@ var tt = Array.prototype, nt = [
 		makeReactiveObject: function() {},
 		addKeyToShadow: function() {}
 	};
-}, ot = function(e) {
+}, at = function(e) {
 	if (e instanceof Array) {
 		let t = ["length"];
 		return e.hasOwnProperty("changes") && t.push("changes"), t;
-	} else return Object.keys(e);
+	}
+	return Object.keys(e);
 };
-function st(e, t, n) {
-	let r = tt[t];
+function ot(e, t, n) {
+	let r = $e[t];
 	return function() {
 		let i = this.__rd__, a = arguments.length, o = Array(a);
 		for (; a--;) o[a] = arguments[a];
-		let s = r.apply(this, o), c = new F(), l = c.original = e;
+		let s = r.apply(this, o), c = new L(), l = c.original = e;
 		switch (c.type = t, c.params = o, c.returnValue = s, c.init = n, t) {
 			case "push":
 			case "reset":
@@ -1317,31 +1323,29 @@ function st(e, t, n) {
 				let e = l.length - 1;
 				for (let t = 0, n = c.params.length; t < n; t++) {
 					let n = c.params[t];
-					typeof n == "object" && n && new W(e + t, n, i);
+					typeof n == "object" && n && new G(e + t, n, i);
 				}
 				break;
 			case "pop":
 			case "shift":
 				typeof s == "object" && s && "__rd__" in s && s.__rd__.removeMyRef();
 				break;
-			case "splice":
-				c.params.slice(2).forEach(function(e) {
-					typeof e == "object" && e && new W(l.indexOf(e), e, i);
-				});
-				break;
+			case "splice": c.params.slice(2).forEach(function(e) {
+				typeof e == "object" && e && new G(l.indexOf(e), e, i);
+			});
 		}
 		return e.changes = c, i.notifyDown("length"), i.notifyDown("changes"), i.notify(i.keyInParent, this), s;
 	};
 }
-var U = {
+var st = {
 	_(e, t, n) {
-		n instanceof F && (n = n.getInstance()), e instanceof V ? e.setters[t](n) : e[t] = n, j.notify(e, t, n);
+		n instanceof L && (n = n.getInstance()), e instanceof U ? e.setters[t](n) : e[t] = n, A.notify(e, t, n);
 	},
 	self(e, t, n, r, i) {
-		i || r || U._(e, t, n);
+		i || r || st._(e, t, n);
 	},
 	props(e, t, n, r, i) {
-		i && U._(e, t, n);
+		i && st._(e, t, n);
 	}
 };
 function ct() {
@@ -1350,9 +1354,9 @@ function ct() {
 ct.prototype.push = function(e, t, n) {
 	this.keys.push(e), this.nodes.push(t), this.types.push(n);
 };
-function W(e, t, r) {
-	let i = r instanceof W ? r : at(r);
-	if (this.data = t, this.id = i.id + (e ? "." + e : "|Scope"), this.keyInParent = e, this.nodesMap = Object.create(null), this.parent = i, this.refs = [], this.shadow = Object.create(null), this.nodeCount = -1, this.data && this.data.hasOwnProperty("__rd__")) {
+function G(e, t, r) {
+	let i = r instanceof G ? r : it(r);
+	if (this.data = t, this.id = i.id + (e ? "." + e : "|Scope"), this.keyInParent = e, this.nodesMap = Object.create(null), this.subscribers = null, this.parent = i, this.refs = [], this.shadow = Object.create(null), this.nodeCount = -1, this.data && this.data.hasOwnProperty("__rd__")) {
 		this.refs = this.data.__rd__.refs;
 		let t = this.getRefById(this.id);
 		if (t) return t.parent.isDead && (t.parent = i), this.fixHierarchy(e, t), t;
@@ -1360,10 +1364,10 @@ function W(e, t, r) {
 	} else {
 		if (this.refs.push(this), this.data === null) {
 			if (this.parent.shadow[e]) return this.parent.shadow[e];
-			this.data = {}, this.parent.data[e] ? new W(e, this.parent.data[e], this.parent) : this.parent.makeReactiveObject(this.parent.data, e, !0);
+			this.data = {}, this.parent.addKeyToShadow(e);
 		}
 		if (!Object.isExtensible(this.data)) return;
-		H(this.data, "__rd__", {
+		W(this.data, "__rd__", {
 			enumerable: !1,
 			configurable: !0,
 			value: this
@@ -1371,7 +1375,7 @@ function W(e, t, r) {
 	}
 	this.fixHierarchy(e, this);
 }
-W.prototype = {
+G.prototype = {
 	get isDead() {
 		return this.nodeCount === 0 && this.refs.length === 1 && this.refs[0] === this;
 	},
@@ -1379,16 +1383,16 @@ W.prototype = {
 		this.parent.data instanceof Array ? this.keyInParent = this.parent.keyInParent : this.parent.shadow[e] = t;
 	},
 	setData: function(e) {
-		if (this.removeMyRef(), !(e instanceof Object)) {
-			this.data = {};
-			for (let t in this.shadow) this.shadow[t] instanceof W ? this.shadow[t].setData(e) : this.notifyDown(t);
-			return;
+		if (e !== this.data) {
+			if (this.removeMyRef(), !(e instanceof Object)) {
+				this.data = {};
+				for (let t in this.shadow) this.shadow[t] instanceof G ? this.shadow[t].setData(e) : this.notifyDown(t);
+			} else this.data = e, e.hasOwnProperty("__rd__") ? (this.data.__rd__.addRef(this), this.refs = this.data.__rd__.refs, this.data instanceof Array ? (this.sync("length", this.data.length, !1, !1), this.sync("changes", this.data.changes, !1, !1)) : this.syncAll()) : (W(this.data, "__rd__", {
+				enumerable: !1,
+				configurable: !0,
+				value: this
+			}), this.walk(this.data)), this.setupShadowProperties(at(this.data));
 		}
-		this.data = e, e.hasOwnProperty("__rd__") ? (this.data.__rd__.addRef(this), this.refs = this.data.__rd__.refs, this.data instanceof Array ? (this.sync("length", this.data.length, !1, !1), this.sync("changes", this.data.changes, !1, !1)) : this.syncAll()) : (H(this.data, "__rd__", {
-			enumerable: !1,
-			configurable: !0,
-			value: this
-		}), this.walk(this.data)), this.setupShadowProperties(ot(this.data));
 	},
 	walk: function(e) {
 		if (!(e instanceof Node)) {
@@ -1400,62 +1404,66 @@ W.prototype = {
 	makeReactiveObject: function(e, t, n) {
 		let r = e[t];
 		if (typeof r == "function") return;
-		let i = Object.getOwnPropertyDescriptor(e, t), a = i && i.get, o = i && i.set;
-		H(e, t, {
+		let i = Object.getOwnPropertyDescriptor(e, t), a = i?.get, o = i?.set;
+		if (rt.has(o)) {
+			this.shadow[t] ??= null, this.sync(t, r, !1, !1);
+			return;
+		}
+		let s = {
 			get: function() {
 				return a ? a.call(e) : r;
 			},
-			set: function(n) {
-				let i = e.__rd__;
-				if (o && o.call(e, n), r === n) {
-					n instanceof Array ? i.sync(t, n, !0, !1) : n instanceof Object && i.notifyDown(t);
-					return;
+			set: function(i) {
+				let a = e.__rd__;
+				if (o && o.call(e, i), !a) r = i;
+				else if (r === i) i instanceof Array ? a.sync(t, i, !0, !1) : i instanceof Object && a.notifyDown(t);
+				else {
+					r = i, n && a.makeKeyEnum(t);
+					for (let e = 0, n = a.refs.length; e < n; e++) {
+						let n = a.refs[e];
+						n.shadow[t] && n.shadow[t].setData(i);
+					}
+					a.notify(t, r, null, !1);
 				}
-				r = n;
-				for (let e = 0, r = i.refs.length; e < r; e++) {
-					let r = i.refs[e];
-					r.shadow[t] && (r.makeKeyEnum(t), r.shadow[t].setData(n));
-				}
-				i.notify(t, r, null, !1);
 			},
 			enumerable: !n,
 			configurable: !0
-		}), this.shadow[t] ? this.shadow[t].setData(r) : this.shadow[t] = null, this.sync(t, r, !1, !1);
+		};
+		rt.add(s.set), W(e, t, s), this.shadow[t] ? this.shadow[t].setData(r) : this.shadow[t] = null, this.sync(t, r, !1, !1);
 	},
 	makeReactiveArray: function(e) {
 		if (e.hasOwnProperty("changes")) return e.changes.init;
-		let t = this, n = new F();
+		let t = this, n = new L();
 		n.original = e, n.type = "reset", n.params = e;
 		for (let e = 0, r = n.params.length; e < r; e++) {
 			let r = n.params[e];
-			typeof r == "object" && r && new W(n.original.indexOf(r), r, t);
+			typeof r == "object" && r && new G(n.original.indexOf(r), r, t);
 		}
-		return t.sync("length", e.length, !1, !1), n.init = n, H(e, "changes", {
+		return t.sync("length", e.length, !1, !1), n.init = n, W(e, "changes", {
 			enumerable: !1,
-			configurable: !1,
+			configurable: !0,
 			writable: !0,
 			value: n
-		}), nt.forEach(function(t) {
-			H(e, t, {
-				value: st(e, t, n),
+		}), et.forEach(function(t) {
+			W(e, t, {
+				value: ot(e, t, n),
 				writable: !1,
 				configurable: !0
 			});
 		}), n;
 	},
 	notify: function(e, t, n, r) {
-		if (this.refs === n) {
+		if (this.refs === n) this.sync(e, t, !1, r);
+		else {
+			for (let n = 0, i = this.refs.length; n < i; n++) {
+				let i = this.refs[n];
+				this !== i && i.notify(e, t, this.refs, r);
+			}
 			this.sync(e, t, !1, r);
-			return;
-		}
-		for (let n = 0, i = this.refs.length; n < i; n++) {
-			let i = this.refs[n];
-			this !== i && i.notify(e, t, this.refs, r);
-		}
-		this.sync(e, t, !1, r);
-		for (let e = 0, t = this.refs.length; e < t; e++) {
-			let t = this.refs[e], n = t.keyInParent, r = t.parent;
-			t.parent.notify(n, r.data[n], null, !0);
+			for (let e = 0, t = this.refs.length; e < t; e++) {
+				let t = this.refs[e], n = t.keyInParent, r = t.parent;
+				t.parent.notify(n, r.data[n], null, !0);
+			}
 		}
 	},
 	notifyDown: function(e) {
@@ -1470,14 +1478,22 @@ W.prototype = {
 	},
 	sync: function(e, t, n, r) {
 		let i = this, a = i.nodesMap[e];
-		if (j.notify(i.data, e, t), a) for (let e = 0, o = a.nodes.length; e < o; e++) i.syncNode(a.types[e], a.nodes[e], a.keys[e], t, n, r);
+		if (A.notify(i.data, e, t), i.subscribers?.get(e)?.forEach((e) => e()), a) for (let e = 0, o = a.nodes.length; e < o; e++) i.syncNode(a.types[e], a.nodes[e], a.keys[e], t, n, r);
+	},
+	subscribe: function(e, t) {
+		let n = this.subscribers ??= /* @__PURE__ */ new Map();
+		n.has(e) || n.set(e, /* @__PURE__ */ new Set());
+		let r = n.get(e);
+		return r.add(t), () => {
+			r.delete(t), r.size || n.delete(e);
+		};
 	},
 	syncAll: function() {
-		let e = this, t = it(e.data);
+		let e = this, t = nt(e.data);
 		for (let n = 0, r = t.length; n < r; n++) e.sync(t[n], e.data[t[n]], !1, !1);
 	},
 	syncNode: function(e, t, n, r, i, a) {
-		U[e].call(null, t, n, r, i, a);
+		st[e].call(null, t, n, r, i, a);
 	},
 	addRef: function(e) {
 		this.refs.indexOf(e) === -1 && this.refs.push(e);
@@ -1487,18 +1503,21 @@ W.prototype = {
 		t !== -1 && this.refs.splice(t, 1);
 	},
 	removeMyRef: function() {
-		if (!(!this.data || !this.data.hasOwnProperty("__rd__"))) if (this.data.__rd__ !== this) this.refs = [this], this.data.__rd__.removeRef(this);
-		else if (this.refs.length === 1) {
-			let e = this.data;
-			if (e instanceof Array) for (let t of rt) Reflect.deleteProperty(e, t);
-		} else {
-			this.data.__rd__.removeRef(this);
-			let e = this.refs[0];
-			H(this.data, "__rd__", {
-				enumerable: !1,
-				configurable: !0,
-				value: e
-			}), this.refs = [this];
+		if (this.data && this.data.hasOwnProperty("__rd__")) {
+			if (this.data.__rd__ !== this) this.refs = [this], this.data.__rd__.removeRef(this);
+			else if (this.refs.length === 1) {
+				let e = this.data;
+				if (e instanceof Array) for (let t of tt) Reflect.deleteProperty(e, t);
+				else Reflect.deleteProperty(e, "__rd__");
+			} else {
+				this.data.__rd__.removeRef(this);
+				let e = this.refs[0];
+				W(this.data, "__rd__", {
+					enumerable: !1,
+					configurable: !0,
+					value: e
+				}), this.refs = [this];
+			}
 		}
 	},
 	getRefById: function(e) {
@@ -1511,9 +1530,9 @@ W.prototype = {
 		a ||= this.nodesMap[n] = new ct(), r ||= "_", this.nodeCount === -1 && (this.nodeCount = 0);
 		let o = a.nodes.indexOf(e);
 		if (o === -1 || a.keys[o] !== t) {
-			this.nodeCount++, e instanceof V && !e.setters[t] && e.registerActiveProperty(t, this, i), a.push(t, e, r);
+			this.nodeCount++, e instanceof U && !e.setters[t] && e.registerActiveProperty(t, this, i), a.push(t, e, r);
 			let o = this.data[n];
-			o instanceof Array && o.changes && (o.hasOwnProperty("changes") ? o.changes = o.changes.init : H(o, "changes", {
+			o instanceof Array && o.changes && (o.hasOwnProperty("changes") ? o.changes = o.changes.init : W(o, "changes", {
 				enumerable: !1,
 				configurable: !1,
 				writable: !0,
@@ -1533,55 +1552,32 @@ W.prototype = {
 		}
 	},
 	addKeyToShadow: function(e, t) {
-		e in this.shadow || (t ? this.shadow[e] = new W(e, [], this) : this.shadow[e] = null), this.data.hasOwnProperty(e) || this.makeReactiveObject(this.data, e, !1);
+		!(e in this.shadow) && !Array.isArray(this.data) && this.makeReactiveObject(this.data, e, !1), t && !this.shadow[e] && (this.shadow[e] = new G(e, [], this));
 	},
 	setupShadowProperties: function(e) {
-		for (let t in this.shadow) this.shadow[t] instanceof W ? (this.data.hasOwnProperty(t) || this.makeReactiveObject(this.data, t, !0), this.shadow[t].setData(this.data[t])) : e.indexOf(t) === -1 && this.sync(t, void 0, !1, !1);
+		for (let t in this.shadow) this.shadow[t] instanceof G ? (this.data.hasOwnProperty(t) || this.makeReactiveObject(this.data, t, !0), this.shadow[t].setData(this.data[t])) : e.indexOf(t) === -1 && (Object.hasOwn(this.data, t) ? this.sync(t, void 0, !1, !1) : this.makeReactiveObject(this.data, t, !0));
 	},
 	makeKeyEnum: function(e) {
 		let t = Object.getOwnPropertyDescriptor(this.data, e);
-		t && t.enumerable === !1 && (t.enumerable = !0, H(this.data, e, t));
+		t && t.enumerable === !1 && (t.enumerable = !0, W(this.data, e, t));
 	}
 };
-//#endregion
-//#region src/view.js
-var lt = /\.|\[([^\[\]\n]+)]|([^.\n\[\]]+)/g, ut = {};
-for (let e in M) M[e].type === "reactive" && (ut[e] = !0);
-var dt = {
+// src/view.js
+var lt = {};
+for (let e in j) j[e].type === "reactive" && (lt[e] = !0);
+var ut = {
 	none: function() {
 		return n;
 	},
-	prop: Ye,
-	attr: Ze,
-	reactive: $e
+	prop: qe,
+	attr: Ye,
+	reactive: Ze
 };
-function G(e, t) {
-	let n = e.match(lt).filter((e) => e !== "" && e !== ".");
-	return t ? n.map((e) => e.indexOf("[") === 0 ? e.substring(1, e.length - 1) : e) : n;
-}
-function ft(e, t) {
-	let n = G(t, !0), r = n[0], i = e, a = e, o = e;
-	if (e[r] === void 0) {
-		for (; o.__parent__;) {
-			if (o.__parent__.hasOwnProperty(r)) {
-				a = o.__parent__;
-				break;
-			}
-			o = o.__parent__;
-		}
-		a[r] === void 0 && (a = i);
-	}
-	a ||= {};
-	let s = n.length - 1;
-	return n.forEach(function(e, t) {
-		a = a[e], t !== s && !(a instanceof Object) && (a = {});
-	}), a instanceof F ? a.getInstance() : a === void 0 ? null : a;
-}
 function K(e, t) {
 	let n = null;
 	for (let r = 0, i = e.length; r < i; r++) n = e[r], n.destroy(t);
 }
-function pt(e) {
+function dt(e) {
 	let t = {};
 	return r(t, "__parent__", {
 		enumerable: !1,
@@ -1591,142 +1587,91 @@ function pt(e) {
 		value: e.__scope__ || e
 	}), t;
 }
-function mt(e, t) {
-	let n = G(t, !0)[0];
-	if (!e || typeof e != "object" || !n) return e;
-	let r = e, i = e, a = e, o = /* @__PURE__ */ new Set();
-	if (e[n] === void 0) {
-		for (; a && a.__parent__ && typeof a.__parent__ == "object";) {
-			let e = a.__parent__;
-			if (o.has(e)) throw Error("Circular parent chain detected while looking up `" + n + "`.");
-			if (o.add(e), Object.prototype.hasOwnProperty.call(e, n)) {
-				i = e;
-				break;
-			}
-			a = e;
+function q(e, t, n, r = !1) {
+	let i = n[0] === "this", a = i ? t?.data : e, o = +!!i;
+	if (!a || n.length <= o) throw Error("Expected a ref with a property path.");
+	if (!i) {
+		for (let t = e; t; t = t.__parent__) if (Object.hasOwn(t, n[0])) {
+			a = t;
+			break;
 		}
-		if (i[n] === void 0) return r;
 	}
-	return i;
-}
-function ht(e, t) {
-	let n = t.split("."), r = n.length - 1, i = e;
-	return n.forEach(function(e, t) {
-		i = mt(i, e), t !== r && (i = i[e] ? i[e] : i.__rd__.refs.filter((t) => t.shadow[e])[0].shadow[e].data);
-	}), i.__rd__;
-}
-var gt = {};
-function _t(e) {
-	let t = e.join();
-	if (gt[t]) return gt[t];
-	let n = "return [", r = [];
-	for (let t = 0, n = e.length; t < n; t++) {
-		let n = e[t];
-		typeof n == "string" ? n.indexOf("<>this.") === 0 ? r.push("_prop(this.data, \"" + n.replace("<>this.", "") + "\")") : n.indexOf("<>") === 0 && r.push("_prop(scope, \"" + n.replace("<>", "") + "\")") : r.push("_var[" + t + "]");
-	}
-	n += r.join(",") + "]";
-	let i = Function("scope, _prop , _var", n);
-	return gt[t] = i, i;
-}
-function vt(e, t, n, r, i) {
-	i[0] || (e instanceof V ? i[0] = e.data : i[0] = t);
-	let a = _t(i);
-	return function() {
-		let o = [];
-		try {
-			o = a.call(e, t, ft, i);
-		} catch (e) {
-			console.error("Can't find the property: \n" + r.join("\n"), "\n\nIt is recommended to inject the parent object instead of its property.\n\n", t, "\n", e);
-		}
-		return n.apply(e, o);
-	};
-}
-function yt(e, t, n) {
-	if (!e.isExpression) return !1;
-	if (e.expressionFn) return e.expressionFn;
-	try {
-		return e.expressionFn = vt(t, n, e.handler, e.propertyKeys, e.propertyValues), e.expressionFn;
-	} catch (t) {
-		throw Error(t.message + "\n" + e.propertyKeys);
+	let s = a.__rd__ || new G(null, a, a instanceof Z ? a.moduleId : "child");
+	for (let e = o; e < n.length; e++) {
+		let t = n[e];
+		if (t === "__proto__" || t === "__rd__" || t === "__parent__" || t === "__scope__") throw Error(`Reserved GalaxyJS ref key: ${t}`);
+		let i = Object.hasOwn(s.data, t) ? s.data[t] : void 0, a = typeof i == "object" && !!i;
+		if (s.addKeyToShadow(t, r && e === n.length - 1 && !a), e === n.length - 1) return a && !s.shadow[t] && new G(t, i, s), {
+			rd: s,
+			key: t
+		};
+		s = s.shadow[t] || new G(t, a ? i : null, s);
 	}
 }
-function q(e, t, n, i, a, o) {
-	let s = a.propertyKeys, c = yt(a, o, i), l = i, u = null, d = null, f = null, p = [];
-	for (let m = 0, h = s.length; m < h; m++) {
-		u = s[m], d = null;
-		let h = a.bindTypes[m];
-		if (p = G(u), p.length > 1 && (u = p[0], d = p.slice(1).join(".")), !n && i && (n = "__rd__" in i ? i.__rd__ : new W(null, i, i instanceof Z ? i.moduleId : "child")), p[0] === "Scope") throw Error("`Scope` keyword must be omitted when it is used  used in bindings: " + s.join("."));
-		u.indexOf("[") === 0 && (u = u.substring(1, u.length - 1)), p[0] === "this" && u === "this" && o instanceof V ? (u = p[1], a.propertyKeys = p.slice(2), d = null, n = new W("data", o.data, "this"), l = mt(o.data, u)) : l &&= mt(l, u), f = l, typeof l == "object" && l && (f = l[u]);
-		let g;
-		if (f instanceof Object ? g = new W(u, f, n || i.__scope__.__rd__) : d ? g = new W(u, null, n) : n && n.addKeyToShadow(u, t === "repeat"), d === null) {
-			if (e instanceof V || r(e, t, {
-				set: function(e) {
-					c || n.data[u] !== e && (n.data[u] = e);
-				},
-				get: function() {
-					return c ? c() : n.data[u];
-				},
+function ft(e, t, n, r) {
+	let i = F(n);
+	if (i) {
+		let n = q(r, e, i, t === "repeat");
+		n.rd.addNode(e, t, n.key);
+		return;
+	}
+	let a;
+	mt(e, t, null, () => a), Se(e, n, (t) => q(r, e, t), (n) => {
+		a = n, e.setters[t]();
+	});
+}
+function J(e, t, n, i, o) {
+	let s = i ? m(t) : t;
+	for (let t of a(s)) {
+		let i = s[t], a = F(i);
+		if (a) {
+			let { rd: i, key: c } = q(n, e, a);
+			r(s, t, {
 				enumerable: !0,
-				configurable: !0
-			}), n && i instanceof Z && e instanceof V && e.localPropertyNames.has(u)) return;
-			n.addNode(e, t, u, h, c);
-		}
-		d !== null && q(e, t, g, f, Object.assign({}, a, { propertyKeys: [d] }), o);
+				configurable: !0,
+				get: () => i.data[c],
+				set(e) {
+					i.data[c] !== e && (i.data[c] = e);
+				}
+			}), i.addNode(s, t, c), (o || e.bindings).push(() => i.removeNode(s));
+		} else !o && typeof i == "function" ? Se(e, i, (t) => q(n, e, t), (e) => {
+			s[t] = e, A.notify(s, t, e);
+		}) : i && typeof i == "object" && !Array.isArray(i) && !i.__singleton__ && J(e, i, n, !1, o);
 	}
+	return s;
 }
-function J(e, t, n, r) {
-	let i = a(t), o, s, c = r ? m(t) : t, l;
-	n instanceof Z || (l = new W(null, n, "BSTD"));
-	for (let t = 0, r = i.length; t < r; t++) {
-		if (o = i[t], s = c[o], s.__singleton__) continue;
-		let r = N(s);
-		r.propertyKeys.length && (q(c, o, l, n, r, e), e && r.propertyKeys.forEach(function(t) {
-			try {
-				let r = ht(n, t);
-				e.finalize.push(() => {
-					r.removeNode(c);
-				});
-			} catch (e) {
-				console.error("bind_subjects_to_data -> Could not find: " + t + "\n in", n, e);
-			}
-		})), s && typeof s == "object" && !(s instanceof Array) && J(e, s, n);
-	}
-	return c;
-}
-function bt(e, t, n, r) {
-	if (n in ut) {
+function pt(e, t, n, r) {
+	if (n in lt) {
 		if (r == null) return !1;
-		let i = M[n], a = i.getConfig.call(e, t, e.blueprint[n]);
+		let i = j[n], a = i.getConfig.call(e, t, e.blueprint[n]);
 		return a !== void 0 && (e.cache[n] = a), i.install.call(e, a);
 	}
 	return !0;
 }
-function xt(e, t, n, r) {
-	let i = M[t] || { type: "attr" };
-	i.key = i.key || t, i.beforeActivate !== void 0 && i.beforeActivate(e, n, t, r), e.setters[t] = St(i, e, n, r);
+function mt(e, t, n, r) {
+	let i = j[t] || { type: "attr" };
+	i.key = i.key || t, i.beforeActivate !== void 0 && i.beforeActivate(e, n, t, r), e.setters[t] = ht(i, e, n, r);
 }
-function St(e, t, r, i) {
-	return e.type !== "reactive" && t.virtual ? n : e.getSetter === void 0 ? dt[e.type](t, e, i) : e.getSetter(t, e, e, i);
+function ht(e, t, r, i) {
+	return e.type !== "reactive" && t.virtual ? n : e.getSetter === void 0 ? ut[e.type](t, e, i) : e.getSetter(t, e, e, i);
 }
-function Ct(e, t, n) {
-	let r = t + "_" + e.node.nodeType, i = M[r] || M[t];
-	switch (i || (i = { type: "prop" }, !(t in e.node) && "setAttribute" in e.node && (i = { type: "attr" }), M[r] = i), i.key = i.key || t, i.type) {
+function gt(e, t, n) {
+	let r = t + "_" + e.node.nodeType, i = j[r] || j[t];
+	switch (!i && t.startsWith("on") && t in e.node && (i = { type: "event" }), i || (i = { type: "prop" }, !(t in e.node) && "setAttribute" in e.node && (i = { type: "attr" }), j[r] = i), i.key = i.key || t, i.type) {
 		case "attr":
 		case "prop":
 		case "reactive":
-			St(i, e)(n, null);
+			ht(i, e)(n, null);
 			break;
-		case "event":
-			e.node[t] = function(t) {
-				n.call(e, t, e.data);
-			};
-			break;
+		case "event": e.node[t] = function(t) {
+			n.call(e, t, e.data);
+		};
 	}
 }
 Y.COMPONENTS = {};
 function Y(e) {
 	let t = this;
-	t.scope = e, e.element instanceof V ? (t.container = e.element, t._components = Object.assign({}, e.element.view._components)) : (t.container = new V({ tag: e.element }, null, t), t.container.setInDOM(!0));
+	t.scope = e, e.element instanceof U ? (t.container = e.element, t._components = Object.assign({}, e.element.view._components)) : (t.container = new U({ tag: e.element }, null, t), t.container.setInDOM(!0));
 }
 function X(e) {
 	this.type = e;
@@ -1792,14 +1737,17 @@ X.prototype.startKeyframe = function(e, t) {
 	entering: new X("enter"),
 	leaving: new X("leave"),
 	getComponent: function(e, t, n) {
-		let r = n, i = t;
-		if (e) if (e in this._components) {
-			if (t.props && typeof t.props != "object") throw Error("The `props` must be a literal object.");
-			if (r = pt(n), Object.assign(r, t.props || {}), J(null, r, n), i = this._components[e].call(null, r, t, this), t instanceof Array) throw Error("A component's blueprint can NOT be an array. A component must have only one root node.");
-		} else pe.indexOf(e) === -1 && console.warn("Invalid component/tag: " + e);
+		let r = [], i = n, a = t;
+		if (e) {
+			if (e in this._components) {
+				if (t.props && typeof t.props != "object") throw Error("The `props` must be a literal object.");
+				if (i = dt(n), Object.assign(i, m(t.props || {})), J(null, i, n, !1, r), a = this._components[e].call(null, i, t, this), t instanceof Array) throw Error("A component's blueprint can NOT be an array. A component must have only one root node.");
+			} else me.indexOf(e) === -1 && console.warn("Invalid component/tag: " + e);
+		}
 		return {
-			blueprint: Object.assign(t, i),
-			scopeData: r
+			blueprint: Object.assign(t, a),
+			scopeData: i,
+			bindings: r
 		};
 	},
 	addTimeline: function(e) {
@@ -1826,33 +1774,39 @@ X.prototype.startKeyframe = function(e, t) {
 			t.innerHTML = e;
 			let a = Array.prototype.slice.call(t.childNodes);
 			return a.forEach(function(e) {
-				let t = new V({ tag: e }, n, i);
-				n.registerChild(t, r), e.parentNode.removeChild(e), Ct(t, "animations", {}), t.setInDOM(!0);
+				let t = new U({ tag: e }, n, i);
+				n.registerChild(t, r), e.parentNode.removeChild(e), gt(t, "animations", {}), t.setInDOM(!0);
 			}), a;
-		} else if (typeof e == "function") return e.call(i);
-		else if (e instanceof Array) {
+		}
+		if (typeof e == "function") return e.call(i);
+		if (e instanceof Array) {
 			let r = [];
 			for (o = 0, s = e.length; o < s; o++) r.push(i.createNode(e[o], t, n, null));
 			return r;
-		} else if (e instanceof Object) {
-			let c = i.getComponent(e.tag, e, t), l, u, d = c.blueprint, f = a(d), p = [], m = new V(d, n, i, c.scopeData);
-			for (n.registerChild(m, r), o = 0, s = f.length; o < s; o++) u = f[o], l = d[u], bt(m, c.scopeData, u, l) !== !1 && p.push(u);
+		}
+		if (e instanceof Object) {
+			if (e.repeat) {
+				let a = new U(e, n, i, t);
+				return n.registerChild(a, r), pt(a, t, "repeat", e.repeat), a;
+			}
+			let c = i.getComponent(e.tag, e, t), l, u, d = c.blueprint, f = a(d), p = [], m = new U(d, n, i, c.scopeData);
+			for (m.bindings = c.bindings, n.registerChild(m, r), o = 0, s = f.length; o < s; o++) u = f[o], l = d[u], pt(m, c.scopeData, u, l) !== !1 && p.push(u);
 			for (o = 0, s = p.length; o < s; o++) {
 				if (u = p[o], u === "children") continue;
 				l = d[u];
-				let e = N(l);
-				e.propertyKeys.length ? q(m, u, null, c.scopeData, e, m) : Ct(m, u, l);
+				let e = j[u]?.type, t = e === "event" || u.startsWith("on") && u in m.node;
+				typeof l == "function" && e !== "none" && !t && !u.startsWith("_") && u !== "animations" && u !== "on" ? ft(m, u, l, c.scopeData) : gt(m, u, l);
 			}
 			return m.virtual || (m.setInDOM(!0), d.children && i.createNode(d.children, c.scopeData, m, null)), m;
-		} else throw Error("blueprint should NOT be null");
+		}
+		throw Error("blueprint should NOT be null");
 	},
 	loadStyle(e) {
 		e.indexOf("./") === 0 && (e = e.replace("./", this.scope.uri.path));
 	}
 };
-//#endregion
-//#region src/module.js
-var wt = class {
+// src/module.js
+var _t = class {
 	constructor(e) {
 		this.id = e.moduleId, this.source = typeof e.source == "function" ? e.source : null, this.path = e.path || null, this.scope = e, this.scope.source = "consumed";
 	}
@@ -1885,17 +1839,17 @@ var wt = class {
 	path = null;
 	source = null;
 	constructor(e) {
-		this.moduleId = e.id, this.parentScope = e.parentScope || null, this.source = typeof e.source == "function" ? e.source : null, this.path = e.path || null, this.element = e.element || null, this.export = {}, this.uri = new fe(e.path), this.eventHandlers = {}, this.observers = [];
-		let t = this.element.data ? J(this.element, this.element.data, this.parentScope, !0) : {};
-		r(this, "data", {
+		this.moduleId = e.id, this.parentScope = e.parentScope || null, this.source = typeof e.source == "function" ? e.source : null, this.path = e.path || null, this.element = e.element || null, this.export = {}, this.uri = new pe(e.path), this.eventHandlers = {}, this.observers = [];
+		let t = [], n = this.element?.data ? J(this.element, this.element.data, this.parentScope, !0, t) : {};
+		t.length && this.on("module.destroy", () => t.splice(0).forEach((e) => e())), r(this, "data", {
 			enumerable: !0,
 			configurable: !0,
 			get: function() {
-				return t;
+				return n;
 			},
 			set: function(e) {
 				if (typeof e != "object" || !e) throw Error("The `Scope.data` property must be type of object and can not be null.");
-				Object.assign(t, e);
+				Object.assign(n, e);
 			}
 		}), this.on("module.destroy", this.destroy.bind(this));
 	}
@@ -1912,7 +1866,7 @@ var wt = class {
 	}
 	load(n, r = {}) {
 		let i = Object.assign({}, n, r);
-		return i.path.indexOf("./") === 0 && (i.path = this.uri.path + n.path.substr(2)), i.parentScope = this, t(i).then((t) => new wt(new e(t)).init());
+		return i.path.indexOf("./") === 0 && (i.path = this.uri.path + n.path.substr(2)), i.parentScope = this, t(i).then((t) => new _t(new e(t)).init());
 	}
 	loadModuleInto(e, t) {
 		return this.load(e, { element: t }).then(function(e) {
@@ -1928,15 +1882,14 @@ var wt = class {
 		});
 	}
 	observe(e) {
-		let t = new j(e);
+		let t = new A(e);
 		return this.observers.push(t), t;
 	}
 };
-//#endregion
-//#region src/router.js
-function Tt(e, t, n) {
+// src/router.js
+function vt(e, t, n) {
 	if (e instanceof Array) {
-		let r = e.map((e) => Tt(e, t, n));
+		let r = e.map((e) => vt(e, t, n));
 		return t && (t.activeRoute.children = r), r;
 	}
 	return {
@@ -1949,7 +1902,7 @@ function Tt(e, t, n) {
 		children: e.children || []
 	};
 }
-function Et(e) {
+function yt(e) {
 	return e.map(function(e) {
 		let t = [], n = Q.PARAMETER_NAME_REGEX.exec(e);
 		for (; n;) t.push(n[1]), n = Q.PARAMETER_NAME_REGEX.exec(e);
@@ -1991,7 +1944,7 @@ function Q(e) {
 		parameters: t.parentScope && t.parentScope.router ? t.parentScope.router.parameters : {}
 	}, t.onTransitionFn = n, t.onInvokeFn = n, t.onLoadFn = n, t.viewports = { main: {
 		tag: "div",
-		module: "<>router.activeModule"
+		module: P.router.activeModule
 	} }, Object.defineProperty(this, "urlParts", {
 		get: function() {
 			return t.oldURL.split("/").slice(1);
@@ -1999,15 +1952,14 @@ function Q(e) {
 		enumerable: !0
 	}), e.moduleId === "@root" && Q.currentPath.update();
 }
-//#endregion
-//#region main.js
+// main.js
 Q.prototype = {
 	setup: function(e) {
-		return this.routes = Tt(e, this.parentScope ? this.parentScope.router : null, this.fullPath === "/" ? "" : this.fullPath), this.routes.forEach((e) => {
+		return this.routes = vt(e, this.parentScope ? this.parentScope.router : null, this.fullPath === "/" ? "" : this.fullPath), this.routes.forEach((e) => {
 			(e.viewports ? Object.keys(e.viewports) : []).forEach((e) => {
 				e === "main" || this.viewports[e] || (this.viewports[e] = {
 					tag: "div",
-					module: "<>router.viewports." + e
+					module: P.router.viewports[e]
 				});
 			});
 		}), this.data.routes = this.routes, this.data.navs = this.routes.filter((e) => !e.hidden), this;
@@ -2058,8 +2010,8 @@ Q.prototype = {
 		return this.onLoadFn = e, this;
 	},
 	findMatchRoute: function(e, t, n) {
-		let r = this, i = 0, a = r.normalizeHash(t), o = e.map((e) => e.path), s = Et(o), c = e.filter((e) => s.indexOf(e) === -1 && a.indexOf(e.path) === 0), l = c.length ? c.reduce((e, t) => e.path.length > t.path.length ? e : t) : !1;
-		if (l && !(a !== "/" && l.path === "/")) {
+		let r = this, i = 0, a = r.normalizeHash(t), o = e.map((e) => e.path), s = yt(o), c = e.filter((e) => s.indexOf(e) === -1 && a.indexOf(e.path) === 0), l = c.length ? c.reduce((e, t) => e.path.length > t.path.length ? e : t) : !1;
+		if (l && (a === "/" || l.path !== "/")) {
 			let e = a.slice(0, l.path.length);
 			return r.resolvedRouteValue === e ? Object.assign(r.data.parameters, r.createClearParameters()) : (r.resolvedDynamicRouteValue = null, r.resolvedRouteValue = e, l.redirectTo ? this.navigate(l.redirectTo, !0) : (i++, r.callRoute(l, a, r.createClearParameters(), n)));
 		}
@@ -2077,7 +2029,7 @@ Q.prototype = {
 	},
 	callRoute: function(e, t, n, r) {
 		let i = this.data.activeRoute, a = this.data.activePath;
-		return this.data.activeRoute = e, this.data.activePath = e.path, this.onTransitionFn.call(this, a, e.path, i, e), e.redirectTo || (i && e.path.indexOf(a) !== 0 && (i.active = !1, typeof i.onLeave == "function" && i.onLeave.call(null, a, e.path, i, e)), e.active = !0), typeof e.onEnter == "function" && e.onEnter.call(null, a, e.path, i, e), document.title = this.getTitle(e), typeof e.handle == "function" ? e.handle.call(this, n, r) : (this.populateViewports(e), O(de(), (e) => {
+		return this.data.activeRoute = e, this.data.activePath = e.path, this.onTransitionFn.call(this, a, e.path, i, e), e.redirectTo || (i && e.path.indexOf(a) !== 0 && (i.active = !1, typeof i.onLeave == "function" && i.onLeave.call(null, a, e.path, i, e)), e.active = !0), typeof e.onEnter == "function" && e.onEnter.call(null, a, e.path, i, e), document.title = this.getTitle(e), typeof e.handle == "function" ? e.handle.call(this, n, r) : (this.populateViewports(e), D(fe(), (e) => {
 			Object.assign(this.data.parameters, n), e();
 		}), !1);
 	},
@@ -2124,14 +2076,14 @@ var $ = {
 	bootModule: null,
 	extend: function(e) {
 		let t = e || {}, n;
-		for (let e = 1; e < arguments.length; e++) if (n = arguments[e], n) for (let e in n) n.hasOwnProperty(e) && (n[e] instanceof Array ? t[e] = this.extend(t[e] || [], n[e]) : typeof n[e] == "object" && n[e] !== null ? t[e] = this.extend(t[e] || {}, n[e]) : t[e] = n[e]);
+		for (let e = 1; e < arguments.length; e++) if (n = arguments[e], n) for (let e in n) n.hasOwnProperty(e) && (t[e] = n[e] instanceof Array ? this.extend(t[e] || [], n[e]) : typeof n[e] == "object" && n[e] !== null ? this.extend(t[e] || {}, n[e]) : n[e]);
 		return t;
 	}
 };
-function Dt(e) {
+function bt(e) {
 	if ($.rootElement = e.element, e.id = "@root", !$.rootElement) throw Error("element property is mandatory");
 	return new Promise(function(n, r) {
-		t(e).then((e) => new wt(new Z(e)).init().then((e) => ($.bootModule = e, n(e)))).catch(function(e) {
+		t(e).then((e) => new _t(new Z(e)).init().then((e) => ($.bootModule = e, n(e)))).catch(function(e) {
 			console.error("Something went wrong", e), r();
 		});
 	});
@@ -2142,7 +2094,6 @@ Z.prototype.useView = function() {
 	let e = new Q(this);
 	return this.moduleId !== "@root" && this.on("module.destroy", () => e.destroy()), this.__router__ = e, this.router = e.data, e;
 };
-//#endregion
-export { $ as Galaxy, wt as Module, Q as Router, Z as Scope, Y as View, Dt as boot, A as setupTimeline };
+export { $ as Galaxy, _t as Module, Q as Router, Z as Scope, Y as View, bt as boot, P as ref, k as setupTimeline };
 
 //# sourceMappingURL=galaxy.js.map
