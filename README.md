@@ -7,6 +7,9 @@ code are bundled locally.
 
 ## Develop
 
+Work on `develop`. When the guides are ready to publish, open a pull request
+from `develop` into `master`, which holds the stable, editable source.
+
 Use Node.js 22.12+ and `npm ci`, then `npm run dev`. Run `npm test` for the
 production build and browser walkthrough. It uses installed Chrome or
 Chromium from `npx playwright install chromium`.
@@ -27,8 +30,12 @@ The Vite plugin generates an entry per guide, the `/start/` alias, the 404 page
 and the downloadable ES module. The original site verification file and image
 URLs are preserved.
 
-The existing GitHub Pages source is the root of `master`. Keep source changes
-on `migrate-to-vite`; publishing that branch alone does not change the live site.
-Deploy the tested static output through a reviewed update of the Pages branch,
-preserving any deployment-only files. Don't publish `node_modules` or the source tree.
+Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**
+before merging the source into `master`. Publishing from the branch root would
+serve the unbuilt project.
+
+The [documentation workflow](.github/workflows/pages.yml) runs `npm test` on
+pull requests targeting `master` and pushes to `master`. Only a successful
+push build deploys the tested `dist/` contents, including the site license, to
+[GitHub Pages](https://galaxyjs.github.io/). Don't commit generated files.
 
