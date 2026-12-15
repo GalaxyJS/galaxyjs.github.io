@@ -1,0 +1,53 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { chromium } from "playwright";
+import { preview } from "vite";
+
+test("production guides work on static hosting and the examples are live", async (t) => {
+  const server = await preview({ preview: { host: "127.0.0.1", port: 0 } });
+  t.after(() => server.close());
+  const browser = await chromium.launch({ channel: existsSync(chromium.executablePath()) ? "chromium" : "chrome" });
+  t.after(() => browser.close());
+  const page = await browser.newPage();
+  page.setDefaultTimeout(3500);
+  const errors = [];
+  page.on("pageerror", e => errors.push(e.message));
+  page.on("response", res => { if (res.status() >= 400) errors.push(res.url()); });
+  const base = server.resolvedUrls.local[0];
+  for (const slug of ["start", "learn", "reactivity", "conditional-rendering", "list-rendering", "animations", "router", "api", "components", "modules", "migration", "todo-demo", "vuejs-replica-demo"]) {
+    assert.ok(existsSync(`dist/${slug}/index.html`), slug);
+    await page.goto(`${base}${slug}/`);
+    await page.waitForSelector("article h1");
+    assert.equal(await page.locator("article h1").count(), 1);
+    assert.ok((await page.textContent("article")).length > 240);
+  }
+  await page.goto(base);
+  await page.getByRole("button", {name:"Increment"}).click();
+  assert.equal(await page.textContent("output"), "1");
+  await page.locator("nav a[href='/reactivity/']").first().click();
+  await page.fill("article input[type=text]", "Lin");
+  assert.equal(await page.textContent("output"), "Hello, Lin!");
+  await page.check("article input[type=checkbox]");
+  await page.fill("article input[type=text]", "Grace");
+  assert.equal(await page.textContent("output"), "Hello, guest!");
+  await page.keyboard.press("Control+k");
+  await page.fill("dialog input", "animation");
+  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "Replay" }).click();
+  await page.waitForFunction(() => document.querySelectorAll(".orbit-dot").length === 5 && window.gsap.globalTimeline.getChildren().length > 0);
+  await page.goBack();
+  await page.waitForSelector("article input[type=text]");
+  await page.goto(`${base}todo-demo/`);
+  await page.fill("article input[type=text]", "Ship the docs");
+  await page.keyboard.press("Enter");
+  await page.getByText("Ship the docs").waitFor();
+  await page.getByRole("button", { name: "Remove Ship the docs" }).click();
+  await page.getByText("Ship the docs").waitFor({state:"detached"});
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", {name: "Menu"}).click();
+  await page.locator("nav a[href='/migration/']").first().click();
+  await page.waitForURL("**/migration/");
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  assert.deepEqual(errors, []);
+});
